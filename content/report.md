@@ -4,11 +4,9 @@ title: 运营报表
 group: 报表
 order: 130
 routes.admin:
-  - /admin/data-sale-report
   - /admin/reconcile-pending
   - /admin/reconcile-diff
   - /admin/reconcile-settled
-  - /admin/finance-refund
 ---
 
 ## 1. 模块范围
@@ -22,8 +20,7 @@ routes.admin:
 
 | 角色 | 权限 |
 | --- | --- |
-| 运营 | 销售报表查看与导出 |
-| 财务 | 销售对账、退款流水查看与导出；对账差异标记 |
+| 财务 | 销售对账查看与导出；对账差异标记 |
 | 管理层 | 全部报表查看 |
 | 超管 | 全部权限 |
 
@@ -31,11 +28,9 @@ routes.admin:
 
 | 页面 | 路由 | 说明 |
 | --- | --- | --- |
-| 销售报表 | `/admin/data-sale-report` | 销售明细与汇总报表，按商品 / 渠道 / 时间维度统计，支持筛选与导出 |
 | 待对账 | `/admin/reconcile-pending` | 待对账队列，核对销售订单收款、退款与服务费，可确认结算或标记差异 |
 | 差异处理 | `/admin/reconcile-diff` | 有差异记录，查看差异金额与原因，复核后确认结算 |
 | 结算记录 | `/admin/reconcile-settled` | 已结算记录，只读查询 |
-| 退款流水 | `/admin/finance-refund` | 售后退款明细流水，关联原订单与退款单，支持按状态 / 时间筛选与导出 |
 
 ## 4. 通用规则
 
