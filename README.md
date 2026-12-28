@@ -1,34 +1,31 @@
 # gold-spec · 黄金销售项目需求文档（唯一真相源）
 
-用户端（H5）与管理端共用同一套需求文档。两个原型项目通过 git submodule 引用本仓，各自构建时都渲染**完整文档**（含对端内容）。
+用户端（H5）需求文档的唯一真相源。原型项目通过 git submodule 引用本仓，构建时渲染完整文档。管理端需求文档待管理端重写后补充。
 
 ## 目录结构
 
 ```
 gold-spec/
   业务全景与状态机目录_V1.0.md   # 需求文档本体（主入口，根目录）
-  content/                        # 各模块需求文档（按业务域划分，不按端划分）
-  shell/panel.css                 # 评审面板样式（两端共用）
-  vendor/mermaid.min.js           # 流程图渲染（两端共用）
-  pre-render.mjs                  # mermaid 预渲染（两端共用）
+  content/                        # 各模块需求文档（按业务域划分）
+  shell/panel.css                 # 评审面板样式
+  vendor/mermaid.min.js           # 流程图渲染
+  pre-render.mjs                  # mermaid 预渲染
 ```
 
-> `panel.js` 与 `build.mjs` 因两端有差异，保留在各原型项目内，不在此共享。
+> `panel.js` 与 `build.mjs` 因原型项目有差异，保留在各原型项目内，不在此共享。
 
-## front matter 端归属约定
+## front matter 路由声明
 
-一篇模块文档可同时覆盖用户端与管理端。路由按端声明，构建/校验时只校验当前项目对应端的路由是否真实存在，对端路由不参与校验但正文照常完整渲染：
+模块文档在 front matter 中声明对应路由，构建/校验时校验声明的路由在当前原型中真实存在：
 
 ```yaml
 id: auth
 title: 认证（个人实名与企业认证）
 group: 认证
 order: 20
-routes:                # 两端共用路由（无则省略）
-routes.user:           # 仅用户端原型存在的路由
+routes.user:           # 用户端原型存在的路由
   - /me/enterprise/base-info
-routes.admin:          # 仅管理端原型存在的路由
-  - /admin/enterprise-verify
 ```
 
 ## 模块划分（固定顺序）
@@ -43,10 +40,6 @@ routes.admin:          # 仅管理端原型存在的路由
 8. 企业买金与提货核销
 9. 行情资讯与金价提醒
 10. 我的、消息与客服
-11. 系统管理（管理端专属）
-12. 营销中心（管理端专属）
-13. 风控管理（管理端专属）
-14. 运营报表（管理端专属）
 
 业务状态机（SM-xx）与跨域事件（E-xx）只在主文档定义一次，各模块引用不重写。
 
