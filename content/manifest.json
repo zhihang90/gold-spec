@@ -15,6 +15,15 @@
         "/me/invoices/:invoiceId",
         "/me/invoices/apply"
       ]
+    },
+    {
+      "file": "管理端整体功能全景与主流程讲义.html",
+      "id": "admin-overview",
+      "title": "管理端整体功能全景与主流程讲义",
+      "group": "说明",
+      "order": -5,
+      "routes": [],
+      "embed": true
     }
   ]
 }

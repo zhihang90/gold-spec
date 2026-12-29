@@ -667,6 +667,27 @@
 
 /* 正文段落、标题、列表占满文档列并左对齐；表格 / 流程图同样吃满列宽 */
 
+/* 保真内嵌文档：完整 HTML 以 iframe 原样呈现，保留其自带样式与目录 */
+#spec-panel[data-embed='true'] .sp-scroll {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#spec-panel[data-embed='true'] .sp-doc {
+  flex: 1;
+  min-height: 0;
+}
+
+#spec-panel .sp-doc-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #faf9f5;
+}
+
 /* 手机端不提供需求文档入口（与原型 900px 桌面断点一致） */
 @media (max-width: 899px) {
   #spec-panel,
