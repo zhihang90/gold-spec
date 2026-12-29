@@ -1,0 +1,20 @@
+{
+  "htmlModules": [
+    {
+      "file": "orders.html",
+      "id": "orders",
+      "title": "订单与售后（含发票）",
+      "group": "交易",
+      "order": 40,
+      "routes.user": [
+        "/orders?type=sales",
+        "/orders/:orderId",
+        "/orders/buy/after-sale/apply",
+        "/orders/buy/after-sale/detail",
+        "/me/invoices",
+        "/me/invoices/:invoiceId",
+        "/me/invoices/apply"
+      ]
+    }
+  ]
+}
