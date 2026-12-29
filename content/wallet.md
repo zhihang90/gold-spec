@@ -18,11 +18,8 @@ routes.user:
   - /me/wallet/open/identity
   - /me/wallet/open/bank
   - /me/wallet/open/signing
-  - /me/wallet/open/agreement
-  - /me/wallet/open/face
   - /me/wallet/open/result
   - /agreement/wallet-open
-  - /agreement/wallet-account
 ---
 
 ## 1. 钱包

@@ -8,8 +8,6 @@ routes.user:
   - /buy-enterprise/checkout
   - /buy-enterprise/success
   - /buy-enterprise/agreement
-  - /enterprise-orders
-  - /enterprise-orders/:orderId
   - /me/pickup-verify
   - /me/pickup-verify/scan
   - /me/pickup-verify/result
