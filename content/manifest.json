@@ -1,9 +1,9 @@
 {
   "htmlModules": [
     {
-      "file": "业务全景与状态机目录_V1.0.html",
+      "file": "overview.html",
       "id": "overview",
-      "title": "业务全景与状态机目录",
+      "title": "业务全景与全局口径",
       "group": "说明",
       "order": -10,
       "routes": []
@@ -23,15 +23,6 @@
         "/me/invoices/:invoiceId",
         "/me/invoices/apply"
       ]
-    },
-    {
-      "file": "管理端整体功能全景与主流程讲义.html",
-      "id": "admin-overview",
-      "title": "管理端整体功能全景与主流程讲义",
-      "group": "说明",
-      "order": -5,
-      "routes": [],
-      "embed": true
     }
   ]
 }

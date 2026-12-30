@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>业务全景与全局口径</title>
+</head>
+<body>
+
+<h2>01 业务含义</h2>
+
+<h3>1.1 主营业务与交付方式</h3>
+<p>平台面向个人客户与企业客户销售投资金条、生肖金条、金币与金料。商品价格由实时金价加各项费用构成，下单时锁价成交。个人客户由快递发货完成交付，企业客户通过预约门店、到店核销完成自提。</p>
+<p>客户在用户端完成选品、下单、支付、售后申请与开票申请；管理端承接定价、库存、审核、发货、核销、资金、售后、开票、风控与出数。销售行为发起于用户端，管理端覆盖订单全生命周期的承接与处置。</p>
+
+<h3>1.2 客户与角色</h3>
+<table>
+<thead><tr><th>角色</th><th>职责</th></tr></thead>
+<tbody>
+<tr><td>个人客户</td><td>个人实名、钱包开通、充值提现、个人买金、快递收货、售后申请、开票申请</td></tr>
+<tr><td>企业客户</td><td>企业实名并开通企业钱包、充值提现、企业买金、预约门店到店自提、开票申请</td></tr>
+<tr><td>门店核销员</td><td>核验提货码并核销企业自提订单，扣减门店库存，登记误核销</td></tr>
+<tr><td>管理层</td><td>查看核心指标、员工待办积压与业务分析图表；审批风控规则变更等管理层事项</td></tr>
+<tr><td>运营</td><td>处理审批驳回待修改、个人实名待审、工单待回复、大额付款、待发货、待提货、待开票</td></tr>
+<tr><td>财务</td><td>处理价格未启用、资金异常、发票待处理、对账差异；审核采购建账、人工与损耗出库、盘点差异、补货调拨</td></tr>
+<tr><td>风控</td><td>处理商品审批待审、企业认证待初审、风险订单、误核销复核、操作失败日志核对</td></tr>
+<tr><td>客服</td><td>处理咨询待回复、取消申请待受理、投诉升级</td></tr>
+<tr><td>门店</td><td>查看本店待核销订单与提货码，核销并扣减门店库存，仅可见本店范围数据</td></tr>
+<tr><td>系统</td><td>执行锁价倒计时、超时关单、自动确认收货、渠道到账确认、自动出款与异常单记录</td></tr>
+</tbody>
+</table>
+<p>在线客服由第三方系统承接，不自研。</p>
+
+<h3>1.3 实时金价与定价输入</h3>
+<p>全平台使用同一实时金价口径：上金所 AU9999 报价，单位为元/克，实时变动。定价不写死金额，只维护规则中的金价溢价、工费与各项费用，展示价随实时金价计算。</p>
+<p id="rule-price-formula">一条价格规则对应「商品分类 + 克重」，同分类同克重的商品共用一条规则。售价计算口径：售价 =（实时金价 + 金价溢价 + 工费）× 克重 + 电商服务费 + IT 服务费 + 税费。税费以前述金额为基数按比例计；工费按规格计、按元/克记，订单中金价与工费分开记录。</p>
+<p>销售价格规则的启用与变更走审批，通过后归档历史版本并重算关联商品售价。编辑、批量调价、启停用、价格检查自动停用均留存调价版本。实时金价同时是定价、锁价、下单校验、客户持仓收益与库存毛利测算的同源输入。</p>
+
+<h2>02 功能范围</h2>
+
+<h3>2.1 功能框架</h3>
+<div class="sp-figure">
+<svg viewBox="0 0 1060 560" role="img" aria-label="管理端九个模块的功能框架与关系图">
+      <defs>
+        <marker id="ov1-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#bda878"></path></marker>
+        <marker id="ov1-arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#9db6ce"></path></marker>
+      </defs>
+      <text x="16" y="20" font-size="11" fill="#a49b87" letter-spacing="1.2">功能框架 · 九个模块按「数据从哪来、往哪去」分层，箭头表示单据与口径的流向</text>
+
+      <!-- 分层标签与分隔 -->
+      <text x="16" y="52" font-size="11" fill="#a49b87" letter-spacing="1.6">入口</text>
+      <text x="16" y="160" font-size="11" fill="#a49b87" letter-spacing="1.6">输入</text>
+      <text x="16" y="250" font-size="11" fill="#a49b87" letter-spacing="1.6">支撑</text>
+      <text x="16" y="360" font-size="11" fill="#a49b87" letter-spacing="1.6">主链</text>
+      <text x="16" y="480" font-size="11" fill="#a49b87" letter-spacing="1.6">底座</text>
+      <g stroke="#eee7d9" stroke-dasharray="3 4"><line x1="16" y1="122" x2="1044" y2="122"></line><line x1="16" y1="310" x2="1044" y2="310"></line><line x1="16" y1="438" x2="1044" y2="438"></line></g>
+
+      <!-- 入口 -->
+      <rect x="400" y="40" width="260" height="70" rx="10" fill="#fbf3e1" stroke="#d9c48f" stroke-width="1.3"></rect>
+      <text x="530" y="66" text-anchor="middle" font-size="14.5" font-weight="700" fill="#5c4315">工作台</text>
+      <text x="530" y="85" text-anchor="middle" font-size="10.6" fill="#8a7f6a">按角色切换指标 / 待办 / 快捷入口</text>
+      <text x="530" y="101" text-anchor="middle" font-size="10.6" fill="#8a7f6a">审批中心：待办 · 我发起 · 页内办理</text>
+
+      <!-- 输入 -->
+      <rect x="120" y="140" width="210" height="68" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+      <text x="225" y="165" text-anchor="middle" font-size="13.5" font-weight="650" fill="#3d3f46">金价行情</text>
+      <text x="225" y="184" text-anchor="middle" font-size="10.5" fill="#8a7f6a">市场行情 · 上金所报价</text>
+      <text x="225" y="200" text-anchor="middle" font-size="10.5" fill="#a8802f">全平台实时金价同源</text>
+
+      <rect x="360" y="140" width="210" height="68" rx="9" fill="#fdfaf2" stroke="#eadfc6" stroke-dasharray="4 3"></rect>
+      <text x="465" y="165" text-anchor="middle" font-size="13" font-weight="600" fill="#6b4f18">定价口径</text>
+      <text x="465" y="184" text-anchor="middle" font-size="10.5" fill="#8a7f6a">分类 × 克重一条规则</text>
+      <text x="465" y="200" text-anchor="middle" font-size="10.5" fill="#8a7f6a">金价 + 溢价 + 工费 + 服务费 + 税费</text>
+
+      <!-- 横向支撑 -->
+      <rect x="740" y="132" width="304" height="172" rx="10" fill="#fcfbf8" stroke="#e2ddd1" stroke-dasharray="5 4"></rect>
+      <text x="756" y="152" font-size="10.5" fill="#a49b87" letter-spacing="1">横向支撑 · 不产生订单，但决定订单能不能走下去</text>
+      <rect x="756" y="162" width="272" height="60" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+      <text x="892" y="185" text-anchor="middle" font-size="13" font-weight="650" fill="#3d3f46">客户运营</text>
+      <text x="892" y="204" text-anchor="middle" font-size="10.4" fill="#2f5d8a">客流：客户资产 · 触达 · 营销 · 工单</text>
+      <rect x="756" y="232" width="272" height="60" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+      <text x="892" y="255" text-anchor="middle" font-size="13" font-weight="650" fill="#3d3f46">风控中心</text>
+      <text x="892" y="274" text-anchor="middle" font-size="10.4" fill="#a13b32">准入 · 拦截 · 冻结 · 业务与审批配置</text>
+
+      <!-- 主链 -->
+      <rect x="40" y="330" width="235" height="90" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+      <text x="157" y="357" text-anchor="middle" font-size="13.5" font-weight="650" fill="#3d3f46">商品进销存</text>
+      <text x="157" y="378" text-anchor="middle" font-size="10.5" fill="#8a7f6a">商品 · 价格成本 · 批次库存</text>
+      <text x="157" y="395" text-anchor="middle" font-size="10.5" fill="#8a7f6a">入库 / 出库 / 调拨 / 盘点</text>
+      <text x="157" y="411" text-anchor="middle" font-size="10.4" fill="#a8802f">货的来处与成本</text>
+
+      <rect x="295" y="330" width="235" height="90" rx="11" fill="#fbf1dc" stroke="#c6a55e" stroke-width="1.6"></rect>
+      <text x="412" y="357" text-anchor="middle" font-size="14.5" font-weight="700" fill="#5c4315">订单履约</text>
+      <text x="412" y="378" text-anchor="middle" font-size="10.5" fill="#8a7f6a">全部订单 · 销售合同 · 异常单</text>
+      <text x="412" y="395" text-anchor="middle" font-size="10.5" fill="#8a7f6a">发货 · 提货核销 · 售后</text>
+      <text x="412" y="411" text-anchor="middle" font-size="10.4" fill="#a8802f" font-weight="600">枢纽：货、钱、客在此交汇</text>
+
+      <rect x="550" y="330" width="235" height="90" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+      <text x="667" y="357" text-anchor="middle" font-size="13.5" font-weight="650" fill="#3d3f46">财务中心</text>
+      <text x="667" y="378" text-anchor="middle" font-size="10.5" fill="#8a7f6a">钱包账户 · 充值提现 · 资金流水</text>
+      <text x="667" y="395" text-anchor="middle" font-size="10.5" fill="#8a7f6a">对账结算 · 发票</text>
+      <text x="667" y="411" text-anchor="middle" font-size="10.4" fill="#2f6b4f">钱的进出与票据</text>
+
+      <rect x="805" y="330" width="235" height="90" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+      <text x="922" y="357" text-anchor="middle" font-size="13.5" font-weight="650" fill="#3d3f46">经营报表</text>
+      <text x="922" y="378" text-anchor="middle" font-size="10.5" fill="#8a7f6a">销售与利润 · 库存报表</text>
+      <text x="922" y="398" text-anchor="middle" font-size="10.4" fill="#a8802f">主链输出：把订单、库存、资金汇成一笔账</text>
+
+      <!-- 底座 -->
+      <rect x="200" y="452" width="660" height="60" rx="9" fill="#f7f6f2" stroke="#e2ddd1" stroke-dasharray="4 3"></rect>
+      <text x="530" y="477" text-anchor="middle" font-size="13" font-weight="600" fill="#3d3f46">系统设置</text>
+      <text x="530" y="497" text-anchor="middle" font-size="10.5" fill="#8a7f6a">数据字典 · 部门 · 员工 · 角色 · 菜单 · 操作日志　｜　状态词、权限与入口的地基</text>
+
+      <!-- 工作台下发 -->
+      <path d="M530,110 L530,126 L225,126 L225,136" stroke="#c9c3b5" stroke-width="1.1" fill="none" marker-end="url(#ov1-ar)"></path>
+      <path d="M530,110 L530,126 L892,126 L892,132" stroke="#c9c3b5" stroke-width="1.1" fill="none" marker-end="url(#ov1-ar)"></path>
+      <text x="700" y="122" font-size="10" fill="#a49b87">按角色进入各域待办</text>
+
+      <!-- 输入 → 主链 -->
+      <path d="M225,208 L225,272 L157,272 L157,326" stroke="#d9c48f" stroke-width="1.4" fill="none" marker-end="url(#ov1-ar)"></path>
+      <path d="M465,208 L465,272 L412,272 L412,326" stroke="#d9c48f" stroke-width="1.4" fill="none" marker-end="url(#ov1-ar)"></path>
+      <text x="66" y="266" font-size="10.2" fill="#a49b87">金价决定售价</text>
+      <text x="480" y="266" font-size="10.2" fill="#a49b87">规则决定同档商品售价与可售库存</text>
+
+      <!-- 主链箭头 -->
+      <g stroke="#bda878" stroke-width="1.6" fill="none" marker-end="url(#ov1-ar)">
+        <path d="M275,375 L291,375"></path><path d="M530,375 L546,375"></path><path d="M785,375 L801,375"></path>
+      </g>
+
+      <!-- 横切主链 -->
+      <path d="M892,304 L892,320 L40,320" stroke="#ddd7c9" stroke-width="1.1" fill="none" stroke-dasharray="4 3"></path>
+      <text x="600" y="316" font-size="10.2" fill="#a49b87">横切主链：客户准入、风险拦截与审批闸门</text>
+
+      <!-- 底座上托 -->
+      <path d="M200,452 L200,424" stroke="#ddd7c9" stroke-width="1.1" fill="none" stroke-dasharray="4 3" marker-end="url(#ov1-arb)"></path>
+      <path d="M860,452 L860,424" stroke="#ddd7c9" stroke-width="1.1" fill="none" stroke-dasharray="4 3" marker-end="url(#ov1-arb)"></path>
+    </svg>
+</div>
+<p>金价行情与定价口径是输入；商品进销存 → 订单履约 → 财务中心 → 经营报表构成主链；客户运营与风控中心横向插入主链；工作台为入口，系统设置为地基。箭头表示单据与口径的流向。</p>
+<table>
+<thead><tr><th>模块</th><th>职责范围</th><th>上游承接与下游交付</th></tr></thead>
+<tbody>
+<tr><td>工作台</td><td>按角色切换指标、待办、快捷入口与图表；审批中心聚合待办、我发起与页内办理</td><td>接各域待办与指标，将操作人员送入对应业务页</td></tr>
+<tr><td>金价行情</td><td>全平台金价口径、市场行情与上金所报价</td><td>给定价、锁价、持仓收益与毛利测算提供同源金价；不产生订单</td></tr>
+<tr><td>商品进销存</td><td>商品档案、价格与成本、批次库存、入库出库调拨盘点</td><td>接供应商与仓库；给订单交付可售商品、售价与批次库存，给经营报表成本</td></tr>
+<tr><td>订单履约</td><td>全部订单、销售合同、发货、提货核销、售后与异常订单</td><td>接价格与库存；将发货、核销、退款结果交予财务与库存，将结果交予报表</td></tr>
+<tr><td>客户运营</td><td>客户档案与等级、持仓收益、触达、营销、内容管理与客服工单</td><td>接订单结果形成持仓与等级，接售后形成工单；不改变货与钱的状态</td></tr>
+<tr><td>财务中心</td><td>钱包账户、充值提现、资金流水、对账结算与发票</td><td>接订单支付与退款、认证后的钱包；给对账结果与开票状态，给报表财务口径</td></tr>
+<tr><td>风控中心</td><td>客户准入、风险规则与处置、客户冻结、业务与审批配置</td><td>横切全部业务动作，决定订单能否继续、客户能否购买、规则变更由谁批准</td></tr>
+<tr><td>经营报表</td><td>销售与利润、购销台账与库存报表</td><td>接订单、库存、资金与售后结果；不产生业务单据</td></tr>
+<tr><td>系统设置</td><td>数据字典、组织与权限、菜单、操作日志</td><td>提供状态词、角色、入口与审计留痕的统一底座</td></tr>
+</tbody>
+</table>
+
+<h3>2.2 三条主线</h3>
+<h4>货流</h4>
+<p>供应商供货 → 入库（成品 / 金料 / 期初 / 售后退货）→ 形成批次库存与成本 → 定价上架 → 下单锁库存 → 发货出库或调拨到店 → 门店核销出库或售后退货入库。入库、出库、盘点、调拨由商品进销存管理；发货与核销由订单履约触发。</p>
+<h4>钱流</h4>
+<p>充值：专属收款账号 → 线下转账 → 渠道到账后入账；支付：钱包余额或第三方渠道；退款：按原路退回，由售后触发；提现：余额提至银行卡或对公账户；之后进入对账与开票。客户钱包、充值提现、资金流水、对账与发票均归财务中心。</p>
+<h4>客流</h4>
+<p>实名认证（个人 / 企业）→ 钱包开通 → 获得支付与买金能力 → 下单、持仓、等级与积分 → 消息、短信与金价提醒触达 → 客服工单与售后跟进。认证与钱包开通资格归属风控中心与财务中心，客户经营归属客户运营。</p>
+<p>货流与客流在订单处交汇，钱流与客流在客户钱包账户处交汇。</p>
+
+<h2>03 主流程</h2>
+
+<h3>3.1 端到端主流程</h3>
+<div class="sp-figure">
+<svg viewBox="0 0 1060 500" role="img" aria-label="一笔黄金订单从金价与商品到发货核销资金开票报表的端到端主流程图">
+      <text x="16" y="22" font-size="11.5" fill="#a49b87" letter-spacing="1.2">端到端 · 六个环节　｜　上段：客户在用户端发生什么　　中段：管理端由谁承接　　下段：管理端看到的第一个信号</text>
+
+      <!-- 列 1 -->
+      <rect x="16" y="40" width="158" height="356" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+      <rect x="16" y="40" width="158" height="34" rx="9" fill="#f3ecdb" stroke="none"></rect>
+      <rect x="16" y="65" width="158" height="9" fill="#f3ecdb" stroke="none"></rect>
+      <text x="30" y="62" font-size="12.5" font-weight="700" fill="#6b4f18">① 选品定价</text>
+      <text x="30" y="98" font-size="10" fill="#a49b87" letter-spacing="1">用户端</text>
+      <text x="30" y="118" font-size="11.5" fill="#3d3f46">看到某规格的</text>
+      <text x="30" y="136" font-size="11.5" fill="#3d3f46">克重、单价与工费</text>
+      <line x1="30" y1="154" x2="160" y2="154" stroke="#eee7d9"></line>
+      <text x="30" y="176" font-size="10" fill="#a49b87" letter-spacing="1">管理端承接</text>
+      <text x="30" y="196" font-size="11.5" fill="#3d3f46" font-weight="600">金价行情</text>
+      <text x="30" y="214" font-size="11.5" fill="#3d3f46" font-weight="600">商品进销存</text>
+      <text x="30" y="234" font-size="10.6" fill="#8a7f6a">价格与成本、批次</text>
+      <line x1="30" y1="252" x2="160" y2="252" stroke="#eee7d9"></line>
+      <text x="30" y="274" font-size="10" fill="#a49b87" letter-spacing="1">第一个信号</text>
+      <text x="30" y="296" font-size="11.2" fill="#a8802f">无单据产生</text>
+      <text x="30" y="316" font-size="11.2" fill="#8a7f6a">只影响售价与</text>
+      <text x="30" y="334" font-size="11.2" fill="#8a7f6a">可售库存</text>
+
+      <!-- 列 2 -->
+      <rect x="190" y="40" width="158" height="356" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+      <rect x="190" y="40" width="158" height="34" rx="9" fill="#f3ecdb" stroke="none"></rect>
+      <rect x="190" y="65" width="158" height="9" fill="#f3ecdb" stroke="none"></rect>
+      <text x="204" y="62" font-size="12.5" font-weight="700" fill="#6b4f18">② 下单锁价</text>
+      <text x="204" y="98" font-size="10" fill="#a49b87" letter-spacing="1">用户端</text>
+      <text x="204" y="118" font-size="11.5" fill="#3d3f46">提交订单，价格</text>
+      <text x="204" y="136" font-size="11.5" fill="#3d3f46">被固定，库存锁定</text>
+      <line x1="204" y1="154" x2="334" y2="154" stroke="#eee7d9"></line>
+      <text x="204" y="176" font-size="10" fill="#a49b87" letter-spacing="1">管理端承接</text>
+      <text x="204" y="196" font-size="11.5" fill="#3d3f46" font-weight="600">订单履约</text>
+      <text x="204" y="216" font-size="10.6" fill="#8a7f6a">全部订单、销售合同</text>
+      <text x="204" y="234" font-size="10.6" fill="#8a7f6a">业务配置管锁价时长</text>
+      <line x1="204" y1="252" x2="334" y2="252" stroke="#eee7d9"></line>
+      <text x="204" y="274" font-size="10" fill="#a49b87" letter-spacing="1">第一个信号</text>
+      <text x="204" y="296" font-size="11.2" fill="#a8802f">「待支付」订单</text>
+      <text x="204" y="316" font-size="11.2" fill="#8a7f6a">合同、告知书、</text>
+      <text x="204" y="334" font-size="11.2" fill="#8a7f6a">承诺函跟着订单走</text>
+
+      <!-- 列 3 -->
+      <rect x="364" y="40" width="158" height="356" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+      <rect x="364" y="40" width="158" height="34" rx="9" fill="#f3ecdb" stroke="none"></rect>
+      <rect x="364" y="65" width="158" height="9" fill="#f3ecdb" stroke="none"></rect>
+      <text x="378" y="62" font-size="12.5" font-weight="700" fill="#6b4f18">③ 支付</text>
+      <text x="378" y="98" font-size="10" fill="#a49b87" letter-spacing="1">用户端</text>
+      <text x="378" y="118" font-size="11.5" fill="#3d3f46">钱包 / 微信 / 支付宝</text>
+      <text x="378" y="136" font-size="11.5" fill="#3d3f46">/ 转账 / 云闪付</text>
+      <line x1="378" y1="154" x2="508" y2="154" stroke="#eee7d9"></line>
+      <text x="378" y="176" font-size="10" fill="#a49b87" letter-spacing="1">管理端承接</text>
+      <text x="378" y="196" font-size="11.5" fill="#3d3f46" font-weight="600">财务中心</text>
+      <text x="378" y="216" font-size="10.6" fill="#8a7f6a">充值、客户资金流水</text>
+      <text x="378" y="234" font-size="10.6" fill="#8a7f6a">平台交易流水</text>
+      <line x1="378" y1="252" x2="508" y2="252" stroke="#eee7d9"></line>
+      <text x="378" y="274" font-size="10" fill="#a49b87" letter-spacing="1">第一个信号</text>
+      <text x="378" y="296" font-size="11.2" fill="#a8802f">支付成功 →</text>
+      <text x="378" y="316" font-size="11.2" fill="#8a7f6a">「待发货」或</text>
+      <text x="378" y="334" font-size="11.2" fill="#8a7f6a">「备货中」</text>
+
+      <!-- 列 4 枢纽 -->
+      <rect x="538" y="40" width="158" height="356" rx="9" fill="#fbf1dc" stroke="#c6a55e" stroke-width="1.6"></rect>
+      <rect x="538" y="40" width="158" height="34" rx="9" fill="#ead9b4" stroke="none"></rect>
+      <rect x="538" y="65" width="158" height="9" fill="#ead9b4" stroke="none"></rect>
+      <text x="552" y="62" font-size="12.5" font-weight="700" fill="#5c4315">④ 履约</text>
+      <text x="552" y="98" font-size="10" fill="#a49b87" letter-spacing="1">用户端</text>
+      <text x="552" y="118" font-size="11.5" fill="#3d3f46">等快递，或到店</text>
+      <text x="552" y="136" font-size="11.5" fill="#3d3f46">出示提货码</text>
+      <line x1="552" y1="154" x2="682" y2="154" stroke="#e3d3af"></line>
+      <text x="552" y="176" font-size="10" fill="#a49b87" letter-spacing="1">管理端承接</text>
+      <text x="552" y="196" font-size="11.5" fill="#3d3f46" font-weight="700">订单履约</text>
+      <text x="552" y="216" font-size="10.6" fill="#8a7f6a">发货、调拨、核销记录</text>
+      <text x="552" y="234" font-size="10.6" fill="#8a7f6a">商品进销存：出库 / 调拨</text>
+      <line x1="552" y1="252" x2="682" y2="252" stroke="#e3d3af"></line>
+      <text x="552" y="274" font-size="10" fill="#a49b87" letter-spacing="1">第一个信号</text>
+      <text x="552" y="296" font-size="11.2" fill="#a8802f">待发货订单 /</text>
+      <text x="552" y="316" font-size="11.2" fill="#8a7f6a">待核销订单；</text>
+      <text x="552" y="334" font-size="11.2" fill="#8a7f6a">自动生成销售出库</text>
+
+      <!-- 列 5 -->
+      <rect x="712" y="40" width="158" height="356" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+      <rect x="712" y="40" width="158" height="34" rx="9" fill="#f3ecdb" stroke="none"></rect>
+      <rect x="712" y="65" width="158" height="9" fill="#f3ecdb" stroke="none"></rect>
+      <text x="726" y="62" font-size="12.5" font-weight="700" fill="#6b4f18">⑤ 售后与开票</text>
+      <text x="726" y="98" font-size="10" fill="#a49b87" letter-spacing="1">用户端</text>
+      <text x="726" y="118" font-size="11.5" fill="#3d3f46">申请退款退货、</text>
+      <text x="726" y="136" font-size="11.5" fill="#3d3f46">申请开票</text>
+      <line x1="726" y1="154" x2="856" y2="154" stroke="#eee7d9"></line>
+      <text x="726" y="176" font-size="10" fill="#a49b87" letter-spacing="1">管理端承接</text>
+      <text x="726" y="196" font-size="11.5" fill="#3d3f46" font-weight="600">订单履约 + 财务</text>
+      <text x="726" y="216" font-size="10.6" fill="#8a7f6a">售后管理、客服工单</text>
+      <text x="726" y="234" font-size="10.6" fill="#8a7f6a">发票管理、退货入库</text>
+      <line x1="726" y1="252" x2="856" y2="252" stroke="#eee7d9"></line>
+      <text x="726" y="274" font-size="10" fill="#a49b87" letter-spacing="1">第一个信号</text>
+      <text x="726" y="296" font-size="11.2" fill="#a8802f">售后单、开票申请</text>
+      <text x="726" y="316" font-size="11.2" fill="#8a7f6a">退货验收后</text>
+      <text x="726" y="334" font-size="11.2" fill="#8a7f6a">自动生成退货入库</text>
+
+      <!-- 列 6 -->
+      <rect x="886" y="40" width="158" height="356" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+      <rect x="886" y="40" width="158" height="34" rx="9" fill="#f3ecdb" stroke="none"></rect>
+      <rect x="886" y="65" width="158" height="9" fill="#f3ecdb" stroke="none"></rect>
+      <text x="900" y="62" font-size="12.5" font-weight="700" fill="#6b4f18">⑥ 资金结算</text>
+      <text x="900" y="98" font-size="10" fill="#a49b87" letter-spacing="1">用户端</text>
+      <text x="900" y="118" font-size="11.5" fill="#8a7f6a">看不到这一段</text>
+      <line x1="900" y1="154" x2="1030" y2="154" stroke="#eee7d9"></line>
+      <text x="900" y="176" font-size="10" fill="#a49b87" letter-spacing="1">管理端承接</text>
+      <text x="900" y="196" font-size="11.5" fill="#3d3f46" font-weight="600">财务中心</text>
+      <text x="900" y="216" font-size="10.6" fill="#8a7f6a">对账、差异处理</text>
+      <text x="900" y="234" font-size="11.5" fill="#3d3f46" font-weight="600">经营报表</text>
+      <line x1="900" y1="252" x2="1030" y2="252" stroke="#eee7d9"></line>
+      <text x="900" y="274" font-size="10" fill="#a49b87" letter-spacing="1">第一个信号</text>
+      <text x="900" y="296" font-size="11.2" fill="#a8802f">渠道对账单、</text>
+      <text x="900" y="316" font-size="11.2" fill="#a8802f">对账批次</text>
+      <text x="900" y="334" font-size="11.2" fill="#8a7f6a">销售与利润口径出数</text>
+
+      <!-- 列间箭头 -->
+      <g fill="#bda878" font-size="17" text-anchor="middle">
+        <text x="182" y="225">›</text><text x="356" y="225">›</text><text x="530" y="225">›</text>
+        <text x="704" y="225">›</text><text x="878" y="225">›</text>
+      </g>
+
+      <!-- 底部状态链 -->
+      <rect x="16" y="418" width="1028" height="62" rx="9" fill="#f7f6f2" stroke="#e6e0d4"></rect>
+      <text x="30" y="440" font-size="10.5" fill="#a49b87" letter-spacing="1">贯穿全链的状态演进</text>
+      <g font-size="11.6" fill="#3d3f46">
+        <text x="30" y="463">待支付</text><text x="105" y="463" fill="#b3a893">→</text>
+        <text x="130" y="463">待发货 / 备货中</text><text x="278" y="463" fill="#b3a893">→</text>
+        <text x="303" y="463">待收货 / 待提货</text><text x="451" y="463" fill="#b3a893">→</text>
+        <text x="476" y="463" fill="#2f6b4f" font-weight="600">已完成</text><text x="548" y="463" fill="#b3a893">→</text>
+        <text x="573" y="463">售后中（可选）</text><text x="706" y="463" fill="#b3a893">→</text>
+        <text x="731" y="463">已取消（终态）</text>
+      </g>
+    </svg>
+</div>
+<table>
+<thead><tr><th>环节</th><th>客户行为</th><th>承接模块</th><th>业务信号</th></tr></thead>
+<tbody>
+<tr><td>① 选品定价</td><td>查看规格的克重、单价与工费</td><td>金价行情、商品进销存</td><td>无单据产生，影响售价与可售库存</td></tr>
+<tr><td>② 下单锁价</td><td>提交订单，价格固定，库存锁定</td><td>订单履约；业务配置管锁价时长</td><td>生成待支付订单，合同、告知书与承诺函随订单生成</td></tr>
+<tr><td>③ 支付</td><td>钱包 / 微信 / 支付宝 / 转账 / 云闪付</td><td>财务中心</td><td>支付成功，订单转待发货或备货中</td></tr>
+<tr><td>④ 履约</td><td>等待快递，或到店出示提货码</td><td>订单履约、商品进销存</td><td>生成待发货或待核销订单，自动生成销售出库</td></tr>
+<tr><td>⑤ 售后与开票</td><td>申请退款退货、申请开票</td><td>订单履约、财务中心、客户运营</td><td>生成售后单与开票申请；退货验收后自动生成退货入库</td></tr>
+<tr><td>⑥ 资金结算</td><td>不直接参与</td><td>财务中心、经营报表</td><td>生成渠道对账单与对账批次，输出销售与利润口径</td></tr>
+</tbody>
+</table>
+
+<h3>3.2 履约双分支</h3>
+<div class="sp-figure">
+<svg viewBox="0 0 1060 400" role="img" aria-label="个人快递履约与企业门店自提核销两条分支流程图">
+      <!-- 公共起点 -->
+      <rect x="20" y="150" width="130" height="62" rx="9" fill="#f3ecdb" stroke="#d9c48f"></rect>
+      <text x="85" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#6b4f18">支付成功</text>
+      <text x="85" y="196" text-anchor="middle" font-size="10.5" fill="#8a7f6a">锁价成交 · 库存已锁定</text>
+
+      <!-- 分支标签 -->
+      <path d="M150,181 L192,181 L192,96 L216,96" stroke="#bda878" stroke-width="1.5" fill="none"></path>
+      <path d="M150,181 L192,181 L192,286 L216,286" stroke="#bda878" stroke-width="1.5" fill="none"></path>
+
+      <!-- 个人链 -->
+      <g>
+        <rect x="216" y="66" width="140" height="60" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="286" y="91" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3d3f46">待发货</text>
+        <text x="286" y="110" text-anchor="middle" font-size="10.3" fill="#8a7f6a">待发货订单可见</text>
+
+        <rect x="386" y="66" width="166" height="60" rx="8" fill="#fbf1dc" stroke="#c6a55e"></rect>
+        <text x="469" y="89" text-anchor="middle" font-size="12.5" font-weight="600" fill="#5c4315">登记承运商 + 运单号</text>
+        <text x="469" y="108" text-anchor="middle" font-size="10.3" fill="#8a7f6a">自动生成销售出库 · FIFO 扣批次</text>
+
+        <rect x="582" y="66" width="130" height="60" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="647" y="91" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3d3f46">待收货</text>
+        <text x="647" y="110" text-anchor="middle" font-size="10.3" fill="#8a7f6a">发货记录留物流轨迹</text>
+
+        <rect x="742" y="66" width="130" height="60" rx="8" fill="#eef6f1" stroke="#c9ddd2"></rect>
+        <text x="807" y="91" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2f6b4f">已完成</text>
+        <text x="807" y="110" text-anchor="middle" font-size="10.3" fill="#6a8073">满 7 天自动确认收货</text>
+
+        <rect x="902" y="66" width="140" height="60" rx="8" fill="#faf7ef" stroke="#eadfc6" stroke-dasharray="4 3"></rect>
+        <text x="972" y="91" text-anchor="middle" font-size="12" fill="#6b4f18">售后 / 开票（可选）</text>
+        <text x="972" y="110" text-anchor="middle" font-size="10.3" fill="#8a7f6a">仅退款 · 退货退款</text>
+
+        <g stroke="#bda878" stroke-width="1.4" fill="none">
+          <path d="M356,96 L382,96"></path><path d="M552,96 L578,96"></path><path d="M712,96 L738,96"></path><path d="M872,96 L898,96"></path>
+        </g>
+        <text x="222" y="146" font-size="10.4" fill="#a13b32">↳ 未支付超 30 分钟 → 已取消，释放锁定库存</text>
+        <text x="580" y="146" font-size="10.4" fill="#a49b87">↳ 锁价 15 分钟到期未支付，仍需支付，按最新金价重新计价</text>
+      </g>
+
+      <!-- 企业链 -->
+      <g>
+        <rect x="216" y="256" width="140" height="62" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="286" y="281" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3d3f46">备货中</text>
+        <text x="286" y="300" text-anchor="middle" font-size="10.3" fill="#8a7f6a">生成提货码（待生效）</text>
+
+        <rect x="386" y="256" width="166" height="62" rx="8" fill="#fbf1dc" stroke="#c6a55e"></rect>
+        <text x="469" y="279" text-anchor="middle" font-size="12.5" font-weight="600" fill="#5c4315">仓库调拨到店</text>
+        <text x="469" y="298" text-anchor="middle" font-size="10.3" fill="#8a7f6a">整单签收 → 计入门店库存</text>
+
+        <rect x="582" y="256" width="130" height="62" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="647" y="281" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3d3f46">待提货</text>
+        <text x="647" y="300" text-anchor="middle" font-size="10.3" fill="#8a7f6a">提货码生效 · 门店可见</text>
+
+        <rect x="742" y="256" width="130" height="62" rx="8" fill="#fbf1dc" stroke="#c6a55e" stroke-width="1.5"></rect>
+        <text x="807" y="281" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5c4315">到店核销</text>
+        <text x="807" y="300" text-anchor="middle" font-size="10.3" fill="#8a7f6a">扣门店库存 · 生成销售出库</text>
+
+        <rect x="902" y="256" width="140" height="62" rx="8" fill="#eef6f1" stroke="#c9ddd2"></rect>
+        <text x="972" y="281" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2f6b4f">已完成</text>
+        <text x="972" y="300" text-anchor="middle" font-size="10.3" fill="#6a8073">核销即终态 · 不可逆</text>
+
+        <g stroke="#bda878" stroke-width="1.4" fill="none">
+          <path d="M356,287 L382,287"></path><path d="M552,287 L578,287"></path><path d="M712,287 L738,287"></path><path d="M872,287 L898,287"></path>
+        </g>
+        <text x="222" y="342" font-size="10.4" fill="#a13b32">↳ 只允许「待提货」且由预约门店核销；未支付超时 → 已取消（系统自动取消）</text>
+        <text x="600" y="360" font-size="10.4" fill="#a49b87">↳ 误核销：门店登记 → 审批中心复核 → 核销状态回退，不做静默修改</text>
+      </g>
+
+      <!-- 合同说明 -->
+      <rect x="20" y="374" width="1022" height="20" rx="4" fill="#f7f6f2"></rect>
+      <text x="30" y="388" font-size="10.6" fill="#8a7f6a">两条线共用：每笔订单对应《贵金属商品交易合同》+ 反洗钱告知书 + 使用途径承诺函；电子签完成后不可修改，只能作废留痕，合同签署有时限。</text>
+          <text x="206" y="56" font-size="11.5" font-weight="700" fill="#2f5d8a">个人客户 · 快递发货</text>
+      <text x="206" y="246" font-size="11.5" font-weight="700" fill="#a13b32">企业客户 · 预约门店自提</text>
+</svg>
+</div>
+<p>支付成功后按客户身份分叉：个人客户走快递发货，企业客户走预约门店自提。企业线较个人线多出仓库调拨到店与门店核销两段。</p>
+<p>个人线：待支付 → 支付成功转待发货 → 登记承运商与运单号，自动生成销售出库并按 FIFO 扣减批次 → 待收货 → 满 7 天自动确认收货转已完成 → 可选售后与开票。</p>
+<p>企业线：待支付 → 支付成功转备货中，生成待生效提货码 → 仓库调拨到店、整单签收进门店库存 → 待提货、提货码生效 → 预约门店核销并扣减门店库存、生成销售出库 → 已完成。核销为不可逆终态，仅允许「待提货」且由预约门店操作。</p>
+<p>两条线的每笔订单均对应《贵金属商品交易合同》、反洗钱告知书与使用途径承诺函。电子签完成后不可修改，只能作废留痕；合同签署有时限，超时计入签署异常。</p>
+
+<h3>3.3 商品进销存流程</h3>
+<div class="sp-figure">
+<svg viewBox="0 0 1060 350" role="img" aria-label="商品进销存模块内部流程图">
+      <text x="16" y="20" font-size="11" fill="#a49b87" letter-spacing="1.2">主链：入库 → 批次 → 定价 → 锁定 → 出库　｜　旁支：调拨到店 · 盘点差异 · 退货入库</text>
+
+      <g>
+        <rect x="16" y="44" width="150" height="72" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="91" y="70" text-anchor="middle" font-size="13" font-weight="650" fill="#3d3f46">入库单</text>
+        <text x="91" y="90" text-anchor="middle" font-size="10.4" fill="#8a7f6a">成品 / 金料 / 期初 / 售后退货</text>
+        <text x="91" y="107" text-anchor="middle" font-size="10.4" fill="#a13b32">采购与建账类需财务审核</text>
+
+        <rect x="196" y="44" width="150" height="72" rx="9" fill="#fbf1dc" stroke="#c6a55e"></rect>
+        <text x="271" y="70" text-anchor="middle" font-size="13" font-weight="650" fill="#5c4315">批次库存</text>
+        <text x="271" y="90" text-anchor="middle" font-size="10.4" fill="#8a7f6a">克重 + 入库总成本</text>
+        <text x="271" y="107" text-anchor="middle" font-size="10.4" fill="#a8802f">库存的原子单位是批次</text>
+
+        <rect x="376" y="44" width="150" height="72" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="451" y="70" text-anchor="middle" font-size="13" font-weight="650" fill="#3d3f46">定价上架</text>
+        <text x="451" y="90" text-anchor="middle" font-size="10.4" fill="#8a7f6a">按分类 × 克重一条规则</text>
+        <text x="451" y="107" text-anchor="middle" font-size="10.4" fill="#8a7f6a">售价随实时金价算出</text>
+
+        <rect x="556" y="44" width="150" height="72" rx="9" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="631" y="70" text-anchor="middle" font-size="13" font-weight="650" fill="#3d3f46">下单锁库存</text>
+        <text x="631" y="90" text-anchor="middle" font-size="10.4" fill="#8a7f6a">占用可用量</text>
+        <text x="631" y="107" text-anchor="middle" font-size="10.4" fill="#8a7f6a">取消即释放</text>
+
+        <rect x="736" y="44" width="150" height="72" rx="9" fill="#fbf1dc" stroke="#c6a55e" stroke-width="1.5"></rect>
+        <text x="811" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#5c4315">销售出库</text>
+        <text x="811" y="90" text-anchor="middle" font-size="10.4" fill="#8a7f6a">发货 / 核销自动生成</text>
+        <text x="811" y="107" text-anchor="middle" font-size="10.4" fill="#a13b32">不允许手工建单</text>
+
+        <rect x="916" y="44" width="128" height="72" rx="9" fill="#eef6f1" stroke="#c9ddd2"></rect>
+        <text x="980" y="70" text-anchor="middle" font-size="13" font-weight="650" fill="#2f6b4f">库存流水</text>
+        <text x="980" y="90" text-anchor="middle" font-size="10.4" fill="#6a8073">FIFO 扣减</text>
+        <text x="980" y="107" text-anchor="middle" font-size="10.4" fill="#6a8073">任何变动的最终凭证</text>
+
+        <g stroke="#bda878" stroke-width="1.5" fill="none">
+          <path d="M166,80 L192,80"></path><path d="M346,80 L372,80"></path><path d="M526,80 L552,80"></path><path d="M706,80 L732,80"></path><path d="M886,80 L912,80"></path>
+        </g>
+      </g>
+
+      <!-- 旁支 -->
+      <line x1="16" y1="146" x2="1044" y2="146" stroke="#eee7d9"></line>
+      <text x="16" y="170" font-size="11" fill="#a49b87" letter-spacing="1.2">旁支与约束</text>
+
+      <rect x="16" y="184" width="248" height="66" rx="8" fill="#faf7ef" stroke="#eadfc6"></rect>
+      <text x="30" y="207" font-size="12" font-weight="600" fill="#6b4f18">调拨管理 · 仓库 → 门店</text>
+      <text x="30" y="226" font-size="10.4" fill="#8a7f6a">订单调拨由企业订单自动生成、需整单签收；</text>
+      <text x="30" y="242" font-size="10.4" fill="#8a7f6a">补货调拨需财务审核，可差异签收或整单拒收。</text>
+
+      <rect x="278" y="184" width="248" height="66" rx="8" fill="#faf7ef" stroke="#eadfc6"></rect>
+      <text x="292" y="207" font-size="12" font-weight="600" fill="#6b4f18">盘点管理</text>
+      <text x="292" y="226" font-size="10.4" fill="#8a7f6a">按商品核对账面与实盘；盘盈盘亏</text>
+      <text x="292" y="242" font-size="10.4" fill="#8a7f6a">经财务审核后才动批次与流水。</text>
+
+      <rect x="540" y="184" width="248" height="66" rx="8" fill="#faf7ef" stroke="#eadfc6"></rect>
+      <text x="554" y="207" font-size="12" font-weight="600" fill="#6b4f18">出库管理</text>
+      <text x="554" y="226" font-size="10.4" fill="#8a7f6a">人工 / 损耗出库需财务审核；销售出库</text>
+      <text x="554" y="242" font-size="10.4" fill="#8a7f6a">直接通过，默认 FIFO，也可指定批次。</text>
+
+      <rect x="802" y="184" width="242" height="66" rx="8" fill="#faf7ef" stroke="#eadfc6"></rect>
+      <text x="816" y="207" font-size="12" font-weight="600" fill="#6b4f18">退货入库</text>
+      <text x="816" y="226" font-size="10.4" fill="#8a7f6a">售后退货验收通过后自动生成，</text>
+      <text x="816" y="242" font-size="10.4" fill="#8a7f6a">优先合并回原销售出库批次。</text>
+
+      <rect x="16" y="268" width="1028" height="66" rx="8" fill="#fdfaf1" stroke="#eadfc6"></rect>
+      <text x="30" y="291" font-size="11.6" font-weight="700" fill="#6b4f18">三条硬约束</text>
+      <text x="30" y="311" font-size="11" fill="#574e3e">① 库存的原子单位是批次，不是商品数量；门店的「可用」= 在库 − 订单占用，在途调拨单独统计。</text>
+      <text x="30" y="327" font-size="11" fill="#574e3e">② 销售出库只能由发货或门店核销生成；③ 价格是「分类 × 克重」一条规则，改一条会影响所有同分类同克重的商品。</text>
+    </svg>
+</div>
+<p>主链为入库 → 批次库存 → 定价上架 → 下单锁库存 → 销售出库，任何库存变动最终落在库存流水。旁支包括调拨管理、盘点管理、出库管理与退货入库：订单调拨由企业订单自动生成且需整单签收，补货调拨需财务审核，可差异签收或整单拒收；盘点差异经财务审核后才动批次与流水；人工与损耗出库需财务审核；售后退货验收通过后自动生成退货入库，优先合并回原销售出库批次。</p>
+
+<h3>3.4 订单履约流程</h3>
+<div class="sp-figure">
+<svg viewBox="0 0 1060 300" role="img" aria-label="订单履约模块内部流程与售后分支图">
+      <text x="16" y="20" font-size="11" fill="#a49b87" letter-spacing="1.2">上排：主链动作　｜　下排：售后与异常分支</text>
+
+      <g>
+        <rect x="16" y="40" width="180" height="64" rx="8" fill="#fbf1dc" stroke="#c6a55e"></rect>
+        <text x="106" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#5c4315">全部订单</text>
+        <text x="106" y="85" text-anchor="middle" font-size="10.3" fill="#8a7f6a">个人 / 企业统一视图，按状态筛</text>
+
+        <rect x="226" y="40" width="180" height="64" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="316" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#3d3f46">销售合同</text>
+        <text x="316" y="85" text-anchor="middle" font-size="10.3" fill="#8a7f6a">合同 + 告知书 + 承诺函 · 电子签</text>
+
+        <rect x="436" y="40" width="180" height="64" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="526" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#3d3f46">待发货订单</text>
+        <text x="526" y="85" text-anchor="middle" font-size="10.3" fill="#8a7f6a">登记承运商 + 运单号</text>
+
+        <rect x="646" y="40" width="180" height="64" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="736" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#3d3f46">发货记录 / 核销记录</text>
+        <text x="736" y="85" text-anchor="middle" font-size="10.3" fill="#8a7f6a">物流轨迹、签收、核销人与门店</text>
+
+        <rect x="856" y="40" width="188" height="64" rx="8" fill="#eef6f1" stroke="#c9ddd2"></rect>
+        <text x="950" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#2f6b4f">已完成</text>
+        <text x="950" y="85" text-anchor="middle" font-size="10.3" fill="#6a8073">可发起售后 / 开票</text>
+
+        <g stroke="#bda878" stroke-width="1.4" fill="none">
+          <path d="M196,72 L222,72"></path><path d="M406,72 L432,72"></path><path d="M616,72 L642,72"></path><path d="M826,72 L852,72"></path>
+        </g>
+      </g>
+
+      <line x1="16" y1="128" x2="1044" y2="128" stroke="#eee7d9"></line>
+
+      <g>
+        <rect x="16" y="146" width="248" height="76" rx="8" fill="#fdf4f2" stroke="#e8cec9"></rect>
+        <text x="30" y="169" font-size="12" font-weight="700" fill="#8f342c">售后管理 · 已完成订单</text>
+        <text x="30" y="189" font-size="10.4" fill="#6e544e">仅退款 / 退货退款：审核 → 客户寄回 →</text>
+        <text x="30" y="206" font-size="10.4" fill="#6e544e">仓库验收 → 财务退款；验收通过自动退货入库。</text>
+
+        <rect x="278" y="146" width="248" height="76" rx="8" fill="#fdf4f2" stroke="#e8cec9"></rect>
+        <text x="292" y="169" font-size="12" font-weight="700" fill="#8f342c">待发货前仅退款</text>
+        <text x="292" y="189" font-size="10.4" fill="#6e544e">待发货订单可发起；审核通过后释放锁定</text>
+        <text x="292" y="206" font-size="10.4" fill="#6e544e">库存并关闭订单，取消来源记「售后退款」。</text>
+
+        <rect x="540" y="146" width="248" height="76" rx="8" fill="#f7f6f2" stroke="#e6e0d4"></rect>
+        <text x="554" y="169" font-size="12" font-weight="600" fill="#3d3f46">异常订单</text>
+        <text x="554" y="189" font-size="10.4" fill="#8a7f6a">资金与订单状态不一致的记录</text>
+        <text x="554" y="206" font-size="10.4" fill="#8a7f6a">（超时后到账、重复支付等），结果独立留痕。</text>
+
+        <rect x="802" y="146" width="242" height="76" rx="8" fill="#f7f6f2" stroke="#e6e0d4"></rect>
+        <text x="816" y="169" font-size="12" font-weight="600" fill="#3d3f46">提货核销记录</text>
+        <text x="816" y="189" font-size="10.4" fill="#8a7f6a">核销人、门店、异常标记；</text>
+        <text x="816" y="206" font-size="10.4" fill="#8a7f6a">误核销在此登记并进审批复核。</text>
+      </g>
+
+      <rect x="16" y="242" width="1028" height="46" rx="8" fill="#fdfaf1" stroke="#eadfc6"></rect>
+      <text x="30" y="262" font-size="11.2" font-weight="700" fill="#6b4f18">退款口径</text>
+      <text x="112" y="262" font-size="11" fill="#574e3e">退款按订单整体退，金额按商品实付金额算，不退运费、优惠券、积分；退款失败留在「处理中」，可重新发起。</text>
+      <text x="30" y="280" font-size="11" fill="#574e3e">合同电子签完成后不可修改，只能作废留痕；签署有时限，超时计入签署异常。</text>
+    </svg>
+</div>
+<p>全部订单提供个人与企业统一视图，按状态筛选。待发货订单登记承运商与运单号完成发货，转待收货并生成销售出库；核销记录留存核销人、门店与异常标记，误核销在此登记并进入审批复核。售后由已完成订单发起，仅退款与退货退款按审核 → 客户寄回 → 仓库验收 → 财务退款处理，验收通过自动生成退货入库。待发货前仅退款由待发货订单发起，审核通过后释放锁定库存并关闭订单，取消来源记「售后退款」。异常订单记录资金与订单状态不一致的情形（超时后到账、重复支付等），处理结果独立留痕。</p>
+
+<h3>3.5 财务中心流程</h3>
+<div class="sp-figure">
+<svg viewBox="0 0 1060 340" role="img" aria-label="财务中心模块内部资金流转图">
+      <text x="16" y="20" font-size="11" fill="#a49b87" letter-spacing="1.2">结构很规整：账户 → 收付 → 流水 → 对账 → 发票</text>
+
+      <!-- 账户层 -->
+      <rect x="16" y="38" width="1028" height="52" rx="8" fill="#f7f6f2" stroke="#e6e0d4"></rect>
+      <text x="30" y="60" font-size="10.4" fill="#a49b87" letter-spacing="1">账户层</text>
+      <text x="112" y="60" font-size="12" font-weight="600" fill="#3d3f46">客户钱包账户</text>
+      <text x="112" y="79" font-size="10.3" fill="#8a7f6a">个人 / 企业钱包开通状态、使用状态与余额</text>
+      <text x="420" y="60" font-size="12" font-weight="600" fill="#3d3f46">钱包开通审核</text>
+      <text x="420" y="79" font-size="10.3" fill="#8a7f6a">机构核验结果，运营复核开通</text>
+      <text x="720" y="60" font-size="12" font-weight="600" fill="#3d3f46">平台钱包账户</text>
+      <text x="720" y="79" font-size="10.3" fill="#8a7f6a">收款归集、结算出款、手续费入账</text>
+
+      <!-- 收付层 -->
+      <g>
+        <rect x="16" y="108" width="238" height="66" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="30" y="131" font-size="12" font-weight="600" fill="#3d3f46">充值订单</text>
+        <text x="30" y="151" font-size="10.3" fill="#8a7f6a">专属账号 → 线下转账 → 渠道到账后入账；</text>
+        <text x="30" y="166" font-size="10.3" fill="#8a7f6a">财务可补登到账或标记失败。</text>
+
+        <rect x="268" y="108" width="238" height="66" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="282" y="131" font-size="12" font-weight="600" fill="#3d3f46">支付 / 退款</text>
+        <text x="282" y="151" font-size="10.3" fill="#8a7f6a">钱包余额或第三方渠道；</text>
+        <text x="282" y="166" font-size="10.3" fill="#8a7f6a">退款按原路退回，由售后触发。</text>
+
+        <rect x="520" y="108" width="238" height="66" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="534" y="131" font-size="12" font-weight="600" fill="#3d3f46">提现订单</text>
+        <text x="534" y="151" font-size="10.3" fill="#8a7f6a">余额提至银行卡 / 对公账户；</text>
+        <text x="534" y="166" font-size="10.3" fill="#8a7f6a">失败自动退回余额并留变动明细。</text>
+
+        <rect x="772" y="108" width="272" height="66" rx="8" fill="#fbf1dc" stroke="#c6a55e"></rect>
+        <text x="786" y="131" font-size="12" font-weight="700" fill="#5c4315">客户资金流水 / 平台交易流水</text>
+        <text x="786" y="151" font-size="10.3" fill="#8a7f6a">钱包余额变动明细，收入为正、支出为负；</text>
+        <text x="786" y="166" font-size="10.3" fill="#8a7f6a">平台侧支付与退款记录是对账比对基准。</text>
+      </g>
+
+      <!-- 对账层 -->
+      <g>
+        <rect x="16" y="192" width="238" height="66" rx="8" fill="#faf7ef" stroke="#eadfc6"></rect>
+        <text x="30" y="215" font-size="12" font-weight="600" fill="#6b4f18">渠道对账单</text>
+        <text x="30" y="235" font-size="10.3" fill="#8a7f6a">支付机构商户对账单明细，</text>
+        <text x="30" y="250" font-size="10.3" fill="#8a7f6a">与平台交易流水逐笔比对判定差异。</text>
+
+        <rect x="268" y="192" width="238" height="66" rx="8" fill="#faf7ef" stroke="#eadfc6"></rect>
+        <text x="282" y="215" font-size="12" font-weight="600" fill="#6b4f18">待对账 / 差异处理 / 对账记录</text>
+        <text x="282" y="235" font-size="10.3" fill="#8a7f6a">同一套对账规则按状态分成三处；</text>
+        <text x="282" y="250" font-size="10.3" fill="#8a7f6a">差异定位原因、复核后重新核对。</text>
+
+        <rect x="520" y="192" width="238" height="66" rx="8" fill="#faf7ef" stroke="#eadfc6"></rect>
+        <text x="534" y="215" font-size="12" font-weight="600" fill="#6b4f18">结算批次</text>
+        <text x="534" y="235" font-size="10.3" fill="#8a7f6a">按支付方式核对收款、退款与手续费，</text>
+        <text x="534" y="250" font-size="10.3" fill="#8a7f6a">确认应结金额；渠道按 T+N 生成。</text>
+
+        <rect x="772" y="192" width="272" height="66" rx="8" fill="#faf7ef" stroke="#eadfc6"></rect>
+        <text x="786" y="215" font-size="12" font-weight="600" fill="#6b4f18">发票管理</text>
+        <text x="786" y="235" font-size="10.3" fill="#8a7f6a">核对开票申请、上传发票文件、维护开票状态；</text>
+        <text x="786" y="250" font-size="10.3" fill="#8a7f6a">开票基数 = 实际支付金额，退款后走红冲。</text>
+      </g>
+
+      <!-- 底部规则 -->
+      <rect x="16" y="276" width="1028" height="52" rx="8" fill="#fdfaf1" stroke="#eadfc6"></rect>
+      <text x="30" y="297" font-size="11" font-weight="700" fill="#6b4f18">对账与票据口径</text>
+      <text x="148" y="297" font-size="10.8" fill="#574e3e">钱包支付不经过支付机构渠道对账，单独核对；微信 / 支付宝 / 银行转账 / 云闪付按 T+N 与渠道对账单比对，尾差有容差。</text>
+      <text x="30" y="316" font-size="10.8" fill="#574e3e">充值失败无资金变动；提现失败自动退回余额并留一条余额变动明细；已开票后发生退款走红冲，红冲后订单恢复可开票。</text>
+    </svg>
+</div>
+<p>财务中心按账户 → 收付 → 流水 → 对账 → 发票五层组织。账户层含客户钱包账户、钱包开通审核与平台钱包账户；收付层含充值订单、支付与退款、提现订单；流水层含客户资金流水与平台交易流水；对账层含渠道对账单、待对账、差异处理、对账记录与结算批次；发票层核对开票申请、上传发票文件并维护开票状态与红冲。</p>
+
+<h3>3.6 准入、风控与审批</h3>
+<div class="sp-figure">
+<svg viewBox="0 0 1060 330" role="img" aria-label="认证钱包准入、风控拦截与审批落地方式图">
+      <!-- 准入链 -->
+      <text x="16" y="20" font-size="11" fill="#a49b87" letter-spacing="1.2">A　准入链：认证 → 钱包开通 → 才有支付与买金能力</text>
+      <g>
+        <rect x="16" y="32" width="196" height="62" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="114" y="55" text-anchor="middle" font-size="12" font-weight="600" fill="#3d3f46">个人实名认证</text>
+        <text x="114" y="74" text-anchor="middle" font-size="10.2" fill="#8a7f6a">三要素 + 人脸 + 电子签 → 运营复核</text>
+
+        <rect x="242" y="32" width="196" height="62" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="340" y="55" text-anchor="middle" font-size="12" font-weight="600" fill="#3d3f46">个人钱包开通</text>
+        <text x="340" y="74" text-anchor="middle" font-size="10.2" fill="#8a7f6a">机构核验 → 复核 → 绑卡签约 → 支付密码</text>
+
+        <rect x="468" y="32" width="196" height="62" rx="8" fill="#eef6f1" stroke="#c9ddd2"></rect>
+        <text x="566" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#2f6b4f">个人可充值 / 买金</text>
+        <text x="566" y="74" text-anchor="middle" font-size="10.2" fill="#6a8073">未认证 / 未开钱包的拦截路径要验</text>
+
+        <g stroke="#bda878" stroke-width="1.4" fill="none"><path d="M212,63 L238,63"></path><path d="M438,63 L464,63"></path></g>
+      </g>
+      <g>
+        <rect x="694" y="32" width="350" height="62" rx="8" fill="#fdf4f2" stroke="#e8cec9"></rect>
+        <text x="708" y="55" font-size="12" font-weight="600" fill="#8f342c">企业实名认证 = 企业钱包开通</text>
+        <text x="708" y="72" font-size="10" fill="#6e544e">企业信息（含法人人脸）→ 对公账户 → 运营受理初审</text>
+        <text x="708" y="87" font-size="10" fill="#6e544e">→ 对公打款随机金额验证 → 通过即开通，可企业买金 / 自提 / 开票</text>
+      </g>
+
+      <!-- 风控链 -->
+      <text x="16" y="126" font-size="11" fill="#a49b87" letter-spacing="1.2">B　风控链：业务动作命中规则后集中处置，下单链路不因此阻断</text>
+      <g>
+        <rect x="16" y="138" width="170" height="60" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="101" y="161" text-anchor="middle" font-size="12" font-weight="600" fill="#3d3f46">业务动作</text>
+        <text x="101" y="180" text-anchor="middle" font-size="10.2" fill="#8a7f6a">下单 / 充值 / 提现 / 改密</text>
+
+        <rect x="216" y="138" width="170" height="60" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="301" y="161" text-anchor="middle" font-size="12" font-weight="600" fill="#3d3f46">命中规则</text>
+        <text x="301" y="180" text-anchor="middle" font-size="10.2" fill="#8a7f6a">金额 / 克重 / 频次 / 新实名</text>
+
+        <rect x="416" y="138" width="170" height="60" rx="8" fill="#fbf1dc" stroke="#c6a55e"></rect>
+        <text x="501" y="161" text-anchor="middle" font-size="12" font-weight="600" fill="#5c4315">风控记录</text>
+        <text x="501" y="180" text-anchor="middle" font-size="10.2" fill="#8a7f6a">待处理，集中处置</text>
+
+        <rect x="616" y="138" width="196" height="60" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="714" y="161" text-anchor="middle" font-size="12" font-weight="600" fill="#3d3f46">处置</text>
+        <text x="714" y="180" text-anchor="middle" font-size="10.2" fill="#8a7f6a">放行 / 拦截 / 冻结</text>
+
+        <rect x="842" y="138" width="202" height="60" rx="8" fill="#f7f6f2" stroke="#e6e0d4"></rect>
+        <text x="943" y="161" text-anchor="middle" font-size="12" font-weight="600" fill="#3d3f46">留痕</text>
+        <text x="943" y="180" text-anchor="middle" font-size="10.2" fill="#8a7f6a">处置说明 + 操作日志</text>
+
+        <g stroke="#bda878" stroke-width="1.4" fill="none"><path d="M186,168 L212,168"></path><path d="M386,168 L412,168"></path><path d="M586,168 L612,168"></path><path d="M812,168 L838,168"></path></g>
+      </g>
+      <text x="16" y="218" font-size="10.6" fill="#a13b32">↳ 冻结为永久冻结、仅人工解冻；冻结会同步客户状态并影响下单。规则处置动作分人工审核、拦截、风险标记，规则变更走管理层审批。</text>
+
+      <!-- 审批 -->
+      <text x="16" y="248" font-size="11" fill="#a49b87" letter-spacing="1.2">C　审批：业务流程的两种落地方式（配置统一在审批流管理）</text>
+      <rect x="16" y="258" width="500" height="58" rx="8" fill="#faf7ef" stroke="#eadfc6"></rect>
+      <text x="30" y="279" font-size="11.6" font-weight="600" fill="#6b4f18">统一审批单 · 末节点通过后落实为业务结果</text>
+      <text x="30" y="299" font-size="10.4" fill="#8a7f6a">入库 / 出库 / 盘点 / 调拨、价格规则、商品上架、营销内容、认证、钱包开通、门店分组与证照、风控规则。</text>
+      <rect x="530" y="258" width="514" height="58" rx="8" fill="#faf7ef" stroke="#eadfc6"></rect>
+      <text x="544" y="279" font-size="11.6" font-weight="600" fill="#6b4f18">待办聚合 · 实际处置在业务页完成</text>
+      <text x="544" y="299" font-size="10.4" fill="#8a7f6a">退款、异常单、大额订单复核、充值 / 提现核对、开票、对账差异、冻结、金价提醒、上金所复核。</text>
+    </svg>
+</div>
+<p>准入链：个人实名认证通过并经钱包开通后方可充值与买金；企业实名认证与企业钱包开通为同一流程，通过后可企业买金、自提与开票。</p>
+<p>风控链：下单、充值、提现、改密等业务动作命中风控规则后生成待处理风控记录，集中处置为放行、拦截或冻结，处置说明与操作人留痕；业务动作不因命中规则直接阻断。冻结为永久冻结、仅人工解冻，同步客户状态并影响下单；规则处置动作分人工审核、拦截、风险标记，规则变更走管理层审批。</p>
+<p>审批落地分两种：统一审批单在末节点通过后落实为业务结果，适用于入库、出库、盘点、调拨、价格规则、商品上架、营销内容、认证、钱包开通、门店分组与证照、风控规则；待办聚合在各业务页完成实际处置，适用于退款、异常单、大额订单复核、充值与提现核对、开票、对账差异、冻结、金价提醒与上金所复核。审批流配置规定每条流程的审核环节有上限、至少保留一个人工环节并指派到具体岗位人员。</p>
+
+<h2>04 业务对象与状态</h2>
+<p>全平台状态词由数据字典统一管理，各页面、筛选标签与报表共用同一套写法。状态机编号在本篇统一定义，其余篇目只引用编号。</p>
+
+<h3>4.1 状态机总览</h3>
+<table>
+<thead><tr><th>编号</th><th>业务对象</th><th>状态机与终态</th><th>所属业务域</th></tr></thead>
+<tbody>
+<tr id="sm-01"><td>SM-01</td><td>个人实名（个人身份核验）</td><td>三要素、人脸与电子签，经运营复核；终态：已认证</td><td>身份与准入</td></tr>
+<tr id="sm-02"><td>SM-02</td><td>企业认证（企业身份核验，同时完成钱包开通）</td><td>七状态：草稿 → 待初审 → 初审中 → 待打款验证 → 已通过；驳回需选问题类别，客户修改后回草稿。含子流程 SM-02a 对公打款验证；终态：已通过、已驳回</td><td>身份与准入</td></tr>
+<tr id="sm-02a"><td>SM-02a</td><td>对公打款验证</td><td>向企业对公账户打入随机金额，客户回填金额完成核验；随 SM-02 完成</td><td>身份与准入</td></tr>
+<tr id="sm-12"><td>SM-12</td><td>个人钱包开通（身份确认、绑卡、签约、人脸与结果）</td><td>机构核验与运营复核后绑卡签约，设置支付密码；终态：开通成功、开通失败</td><td>钱包与支付能力</td></tr>
+<tr id="sm-03"><td>SM-03</td><td>支付密码（支付安全凭证）</td><td>在钱包开通成功后设置；用于钱包支付与提现验证</td><td>钱包与支付能力</td></tr>
+<tr id="sm-04"><td>SM-04</td><td>充值单（线下转账到账跟踪）</td><td>五状态：待付款 → 确认中 → 成功；或失败、已关闭。客户确认已转账后进入确认中，等渠道到账确认；超时未确认转失败或已关闭，财务可补登或标记。失败无资金变动；终态：成功、失败、已关闭</td><td>钱包与支付能力</td></tr>
+<tr id="sm-05"><td>SM-05</td><td>提现单（余额提至收款账户）</td><td>三状态：处理中 → 成功 / 失败；失败自动退回余额并留一条余额变动明细；终态：成功、失败</td><td>钱包与支付能力</td></tr>
+<tr id="sm-06"><td>SM-06</td><td>销售订单（个人买金与企业买金）</td><td>八状态、两条链，共用「售后中」「已取消」；终态：已完成、已取消</td><td>买金交易与订单履约</td></tr>
+<tr id="sm-07"><td>SM-07</td><td>支付单（一次支付尝试）</td><td>一笔订单可有多张支付单，仅一张成功；终态：成功、失败、已关闭、已退款</td><td>买金交易与订单履约</td></tr>
+<tr id="sm-08"><td>SM-08</td><td>售后单（已完成订单的售后）</td><td>五状态：待审核 → 处理中 → 已完成；或已拒绝、已撤销。处理中子阶段为待客户寄回、待仓库验收、待退款；退款失败留在处理中，可重新发起；同一订单只允许一笔处理中售后；终态：已完成、已拒绝、已撤销</td><td>买金交易与订单履约</td></tr>
+<tr id="sm-09"><td>SM-09</td><td>企业订单（企业买金与自提）</td><td>待支付 → 备货中 → 待提货 → 已完成，核销为不可逆终态；终态：已完成、已取消</td><td>买金交易与订单履约</td></tr>
+<tr id="sm-10"><td>SM-10</td><td>发票（开票与红冲）</td><td>三状态：开票中 → 已开票 → 已红冲；开票基数 = 实际支付金额；已开票后退款走红冲，红冲后订单恢复可开票；终态：已红冲（红冲后可再开）</td><td>买金交易与订单履约</td></tr>
+<tr id="sm-11"><td>SM-11</td><td>金价提醒（到价通知）</td><td>按订阅规则触发并推送，必要时可强制取消；终态：已触发</td><td>行情与价格提醒</td></tr>
+</tbody>
+</table>
+
+<h3>4.2 销售订单状态机</h3>
+<div class="sp-figure">
+<svg viewBox="0 0 1060 400" role="img" aria-label="销售订单八个状态与个人企业两条状态链">
+      <text x="16" y="20" font-size="11" fill="#a49b87" letter-spacing="1.2">订单状态共八个，字典唯一来源；个人走快递链，企业走自提链，两条链共用「售后中」「已取消」</text>
+
+      <!-- 个人链 -->
+      <text x="16" y="56" font-size="12" font-weight="700" fill="#2f5d8a">个人 · 快递</text>
+      <g>
+        <rect x="120" y="36" width="150" height="48" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="195" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#3d3f46">待支付</text>
+        <rect x="310" y="36" width="150" height="48" rx="8" fill="#fbf1dc" stroke="#c6a55e"></rect>
+        <text x="385" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#5c4315">待发货</text>
+        <rect x="500" y="36" width="150" height="48" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="575" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#3d3f46">待收货</text>
+        <rect x="690" y="36" width="150" height="48" rx="8" fill="#eef6f1" stroke="#c9ddd2"></rect>
+        <text x="765" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#2f6b4f">已完成</text>
+        <g stroke="#bda878" stroke-width="1.5" fill="none"><path d="M270,60 L306,60"></path><path d="M460,60 L496,60"></path><path d="M650,60 L686,60"></path></g>
+        <g font-size="9.5" fill="#a49b87" text-anchor="middle"><text x="288" y="52">支付成功</text><text x="478" y="52">发货</text><text x="668" y="52">满 7 天</text></g>
+      </g>
+
+      <!-- 企业链 -->
+      <text x="16" y="146" font-size="12" font-weight="700" fill="#a13b32">企业 · 自提</text>
+      <g>
+        <rect x="120" y="126" width="150" height="48" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="195" y="155" text-anchor="middle" font-size="13" font-weight="600" fill="#3d3f46">待支付</text>
+        <rect x="310" y="126" width="150" height="48" rx="8" fill="#fbf1dc" stroke="#c6a55e"></rect>
+        <text x="385" y="155" text-anchor="middle" font-size="13" font-weight="600" fill="#5c4315">备货中</text>
+        <rect x="500" y="126" width="150" height="48" rx="8" fill="#fff" stroke="#e6dfcd"></rect>
+        <text x="575" y="155" text-anchor="middle" font-size="13" font-weight="600" fill="#3d3f46">待提货</text>
+        <rect x="690" y="126" width="150" height="48" rx="8" fill="#eef6f1" stroke="#c9ddd2"></rect>
+        <text x="765" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#2f6b4f">已完成</text>
+        <g stroke="#bda878" stroke-width="1.5" fill="none"><path d="M270,150 L306,150"></path><path d="M460,150 L496,150"></path><path d="M650,150 L686,150"></path></g>
+        <g font-size="9.5" fill="#a49b87" text-anchor="middle"><text x="288" y="142">支付成功</text><text x="478" y="142">调拨签收</text><text x="668" y="142">到店核销</text></g>
+      </g>
+
+      <!-- 公共状态 -->
+      <line x1="16" y1="196" x2="1044" y2="196" stroke="#eee7d9"></line>
+      <text x="16" y="222" font-size="12" font-weight="700" fill="#6b4f18">公共状态</text>
+      <rect x="120" y="204" width="200" height="44" rx="8" fill="#fdf4f2" stroke="#e8cec9"></rect>
+      <text x="220" y="231" text-anchor="middle" font-size="12.5" font-weight="600" fill="#8f342c">售后中</text>
+      <text x="336" y="231" font-size="10.6" fill="#8a7f6a">售后单进行中，订单挂售后状态</text>
+      <rect x="620" y="204" width="200" height="44" rx="8" fill="#f7f6f2" stroke="#e6e0d4"></rect>
+      <text x="720" y="231" text-anchor="middle" font-size="12.5" font-weight="600" fill="#3d3f46">已取消</text>
+      <text x="836" y="231" font-size="10.6" fill="#8a7f6a">终态：系统自动取消 / 人工 / 用户 / 售后退款</text>
+
+      <!-- 异常分支 -->
+      <line x1="16" y1="266" x2="1044" y2="266" stroke="#eee7d9"></line>
+      <text x="16" y="290" font-size="11" fill="#a49b87" letter-spacing="1.2">异常分支与触发规则</text>
+      <rect x="16" y="302" width="330" height="76" rx="8" fill="#fdf4f2" stroke="#e8cec9"></rect>
+      <text x="30" y="324" font-size="11.6" font-weight="600" fill="#8f342c">待支付 → 已取消</text>
+      <text x="30" y="344" font-size="10.6" fill="#6e544e">未支付超 30 分钟自动取消并释放锁定库存；</text>
+      <text x="30" y="361" font-size="10.6" fill="#6e544e">取消来源记「系统自动取消」。</text>
+      <rect x="360" y="302" width="330" height="76" rx="8" fill="#fdfaf1" stroke="#eadfc6"></rect>
+      <text x="374" y="324" font-size="11.6" font-weight="600" fill="#6b4f18">锁价到期</text>
+      <text x="374" y="344" font-size="10.6" fill="#574e3e">15 分钟内按锁定价结算；到期未支付仍需支付，</text>
+      <text x="374" y="361" font-size="10.6" fill="#574e3e">但按最新金价重新计价。</text>
+      <rect x="704" y="302" width="340" height="76" rx="8" fill="#f7f6f2" stroke="#e6e0d4"></rect>
+      <text x="718" y="324" font-size="11.6" font-weight="600" fill="#3d3f46">核销与售后终态</text>
+      <text x="718" y="344" font-size="10.6" fill="#8a7f6a">核销只允许「待提货」且只允许预约门店操作，</text>
+      <text x="718" y="361" font-size="10.6" fill="#8a7f6a">核销即终态不可逆；已完成订单可发起售后。</text>
+    </svg>
+</div>
+<p>订单状态共八个，来自同一份字典。个人快递链为待支付 → 待发货 → 待收货 → 已完成；企业自提链为待支付 → 备货中 → 待提货 → 已完成。两条链共用售后中与已取消：售后单进行中时订单挂售后状态；已取消为终态，来源包括系统自动取消、人工取消、客户取消与售后退款。</p>
+<p>待支付状态下，未支付超 30 分钟自动取消并释放锁定库存，取消来源记「系统自动取消」。锁价 15 分钟内按锁定价结算；到期未支付仍需支付，但按最新金价重新计价。待收货满 7 天自动确认收货。核销仅允许「待提货」且由预约门店操作，核销即终态不可逆。已完成订单可发起售后。</p>
+
+<h3>4.3 其他业务对象状态链</h3>
+<h4>风控单、客户冻结与库存单据</h4>
+<p>风控单四状态：待处理 → 已放行 / 已拦截 / 已冻结；已冻结同步生成客户冻结记录。客户冻结两状态：冻结中 → 已解冻，属永久冻结，仅人工解冻，解冻记录进审计。库存单据（入库、出库、盘点、调拨）四状态：待财务审核 → 已通过 / 已驳回 / 已作废；销售出库由发货或核销自动生成且直接通过，采购建账类、人工与损耗出库、盘点差异、补货调拨需财务审核。</p>
+<h4>客服工单</h4>
+<p>四状态：待回复 → 处理中 → 待升级 → 已完成；支持重开，可关联订单号。</p>
+
+<h3>4.4 业务对象、状态与动作对照</h3>
+<table>
+<thead><tr><th>业务对象</th><th>状态来源</th><th>关键动作</th><th>终态</th><th>所在业务域</th></tr></thead>
+<tbody>
+<tr><td>销售订单</td><td>支付成功、发货、签收、调拨签收、核销、超时、售后</td><td>发货登记、到店核销、取消、发起售后</td><td>已完成、已取消</td><td>买金交易与订单履约</td></tr>
+<tr><td>售后单</td><td>客户申请、运营审核、仓库验收、财务退款</td><td>受理、审核、寄回、验收、退款、撤销</td><td>已完成、已拒绝、已撤销</td><td>买金交易与订单履约</td></tr>
+<tr><td>批次库存</td><td>入库审核通过、出库、调拨签收、盘点审核、退货验收</td><td>锁定、释放、FIFO 扣减、合并回原批次</td><td>以流水为准，无终态</td><td>商品与库存</td></tr>
+<tr><td>充值单</td><td>客户确认转账、渠道到账确认、财务补登</td><td>补登到账、标记失败</td><td>成功、失败、已关闭</td><td>钱包与支付能力</td></tr>
+<tr><td>提现单</td><td>客户申请、银行出款回执、财务核对</td><td>确认成功、补登记失败</td><td>成功、失败（余额退回）</td><td>钱包与支付能力</td></tr>
+<tr><td>发票</td><td>客户申请、财务开票、退款触发红冲</td><td>上传发票文件、维护状态、红冲</td><td>已红冲（红冲后可再开）</td><td>买金交易与订单履约</td></tr>
+<tr><td>风控单</td><td>业务动作命中规则</td><td>放行、拦截、冻结</td><td>已放行、已拦截、已冻结</td><td>风控与合规</td></tr>
+<tr><td>企业实名认证</td><td>运营初审、对公打款金额验证</td><td>受理、初审、打款验证、驳回</td><td>已通过、已驳回</td><td>身份与准入</td></tr>
+<tr><td>客户钱包账户</td><td>机构核验与运营复核开通</td><td>绑卡签约、设置支付密码</td><td>开通成功、开通失败</td><td>钱包与支付能力</td></tr>
+</tbody>
+</table>
+<p>新增状态词须先进入数据字典；流程变更须同步调整状态迁移与各页面可执行动作。</p>
+
+<h2>05 跨域事件与一致性</h2>
+<table>
+<thead><tr><th>编号</th><th>事件</th><th>连锁动作（按顺序）</th></tr></thead>
+<tbody>
+<tr id="e-01"><td>E-01</td><td>实名通过</td><td>个人实名已认证 → 获得钱包开通资格；支付密码须待 SM-12 开通成功后设置</td></tr>
+<tr id="e-02"><td>E-02</td><td>企业认证通过</td><td>企业认证已通过 → 开通企业钱包 → 开放企业买金 → 可选开票入口</td></tr>
+<tr id="e-03"><td>E-03</td><td>充值到账</td><td>充值单成功 → 钱包入账并生成余额变动明细 → 消息通知</td></tr>
+<tr id="e-04"><td>E-04</td><td>充值失败</td><td>充值单失败（无资金变动）→ 消息通知 → 可重新发起充值</td></tr>
+<tr id="e-05"><td>E-05</td><td>提现失败</td><td>提现单失败 → 自动退回余额并生成余额变动明细 → 消息通知</td></tr>
+<tr id="e-06"><td>E-06</td><td>个人支付成功</td><td>支付单成功（钱包支付时同步扣款并生成余额变动明细）→ 订单待发货 → 消息通知</td></tr>
+<tr id="e-07"><td>E-07</td><td>订单超时关单</td><td>订单已取消并释放锁定库存 → 支付单全部关闭；超时后到账 → 自动原路退回 → 管理端记异常单</td></tr>
+<tr id="e-08"><td>E-08</td><td>企业支付成功</td><td>钱包扣款并生成余额变动明细 → 订单备货中 → 生成待生效提货码并记录支付时间</td></tr>
+<tr id="e-09"><td>E-09</td><td>门店核销</td><td>订单已完成（仅待提货且预约门店可核销）→ 扣减门店库存并生成销售出库 → 开放开票</td></tr>
+<tr id="e-10"><td>E-10</td><td>售后退款完成</td><td>售后单已完成 → 支付单置已退款（执行原路退回）→ 钱包支付生成余额变动明细 → 消息通知</td></tr>
+<tr id="e-11"><td>E-11</td><td>发票红冲</td><td>发票已红冲 → 对应订单恢复可开票</td></tr>
+</tbody>
+</table>
+
+<h2>06 业务规则</h2>
+
+<h3>6.1 定价、锁价与时限规则</h3>
+<ul>
+<li><strong>实时金价</strong>：上金所 AU9999 报价，元/克，实时变动，全平台同源。</li>
+<li><strong>价格规则</strong>：按商品分类与克重一条规则，售价随实时金价计算；规则变更走审批并留存版本，通过后重算关联商品售价。</li>
+<li><strong>锁价</strong>：下单后 15 分钟内按锁定价结算；到期未支付仍需支付，按最新金价重新计价。</li>
+<li><strong>自动取消</strong>：未支付超 30 分钟自动取消并释放锁定库存，取消来源记「系统自动取消」。</li>
+<li><strong>自动确认收货</strong>：待收货满 7 天自动确认收货。</li>
+<li><strong>合同签署</strong>：每笔订单对应交易合同、反洗钱告知书与使用途径承诺函；电子签完成后不可修改，只能作废留痕；签署有时限，超时计入签署异常。</li>
+</ul>
+
+<h3>6.2 库存与成本规则</h3>
+<ul>
+<li><strong>批次单位</strong>：库存的原子单位是批次；门店可用量 = 在库 − 订单占用，在途调拨单独统计。</li>
+<li><strong>出库来源</strong>：销售出库只能由发货或门店核销生成，不允许手工建单；默认按 FIFO 扣减批次，也可指定批次。</li>
+<li><strong>调拨与盘点</strong>：订单调拨由企业订单自动生成，需整单签收；补货调拨需财务审核，可差异签收或整单拒收。盘点差异经财务审核后才调整批次与流水。</li>
+<li><strong>退货入库</strong>：售后退货验收通过后自动生成，优先合并回原销售出库批次。</li>
+</ul>
+
+<h3>6.3 售后与退款规则</h3>
+<ul>
+<li>售后由已完成订单发起，分仅退款与退货退款；待发货前仅退款由待发货订单发起，审核通过后释放锁定库存并关闭订单，取消来源记「售后退款」。</li>
+<li>退款按订单整体退，金额按商品实付金额计算，不退运费、优惠券与积分；退款失败留在「处理中」，可重新发起。</li>
+<li>同一订单只允许一笔处理中售后；退货验收通过后自动生成退货入库。</li>
+</ul>
+
+<h3>6.4 资金与票据规则</h3>
+<ul>
+<li>钱包支付不经过支付机构渠道对账，单独核对；微信、支付宝、银行转账与云闪付按 T+N 与渠道对账单逐笔比对，尾差有容差。</li>
+<li>充值失败无资金变动；提现失败自动退回余额并留一条余额变动明细。</li>
+<li>客户资金流水按余额变动记录，收入为正、支出为负；平台交易流水是渠道对账的比对基准。</li>
+<li>待对账、差异处理与对账记录为同一套对账规则按状态划分；差异需定位原因、复核后重新核对。</li>
+<li>开票基数 = 实际支付金额；已开票后发生退款走红冲，红冲后订单恢复可开票。</li>
+</ul>
+
+<h3>6.5 准入、风控与配置规则</h3>
+<ul>
+<li>个人实名认证经三要素、人脸与电子签并由运营复核；个人钱包开通经机构核验、运营复核、绑卡签约与支付密码设置后方可充值买金。</li>
+<li>企业实名认证与企业钱包开通为同一流程：企业信息与对公账户 → 运营初审 → 对公打款随机金额验证 → 通过即开通企业钱包。</li>
+<li>风控规则按金额、克重、频次、新实名等设条件，处置动作分人工审核、拦截与风险标记；规则变更走管理层审批。</li>
+<li>客户冻结为永久冻结，仅人工解冻，解冻记录进审计；冻结同步客户状态并影响下单。</li>
+<li>业务配置统一管理未支付自动取消、锁价时长、自动确认收货、合同签署时限、岗位待办逾期阈值、库存与毛利预警阈值、对账容差、发货与退货地址、支付渠道结算周期。</li>
+<li>功能权限、角色与菜单启停叠加生效；数据字典停用即生效；操作日志记录已接入审计的管理端写操作（含失败），可按模块、对象、动作与时间追溯。</li>
+</ul>
+
+<h3>6.6 经营报表口径</h3>
+<table>
+<thead><tr><th>对比项</th><th>业务口径（净销售额）</th><th>财务核算口径（利润统计表）</th></tr></thead>
+<tbody>
+<tr><td>公式</td><td>支付金额 − 实际退款金额</td><td>已通过销售出库收入 − 实际批次成本</td></tr>
+<tr><td>确认时点</td><td>订单支付成功即计入，退款发生期冲减</td><td>销售出库通过时确认收入，退款按发生期冲减</td></tr>
+<tr><td>成本来源</td><td>按当前销售成本方案测算</td><td>按实际出库批次成本（FIFO）</td></tr>
+<tr><td>适用范围</td><td>工作台指标、每日销售明细、销售订单报表</td><td>利润统计表、财务对账口径</td></tr>
+<tr><td>特例</td><td>剔除「待发货前仅退款」关闭的订单</td><td>退货退款同时按退货入库成本冲回成本；部分退款未退差额单独列示</td></tr>
+</tbody>
+</table>
+<p>购销信息台账记录会员单位投资性实物黄金购销，一条购金对应多条产成品明细，记录申报用途与实际用途并留变更痕迹；仓库库存统计表结合启用价格规则与当前金价测算预计售价、全成本与毛利；进销存盘点报表按商品一级分类汇总期初、本期入库、本期出库与期末结存，金额按批次入库成本。</p>
+
+<h2>07 跨模块口径与文档索引</h2>
+
+<h3>7.1 跨模块联动口径</h3>
+<table>
+<thead><tr><th>口径</th><th>规则</th><th>连带影响</th></tr></thead>
+<tbody>
+<tr><td>实时金价</td><td>上金所 AU9999，全平台同源；商品售价按定价公式随金价算出</td><td>定价、锁价、下单校验、客户持仓收益、库存毛利测算</td></tr>
+<tr><td>锁价</td><td>下单后 15 分钟内按锁定价结算；到期未支付按最新金价重新计价</td><td>订单、支付、售后金额、报表收入</td></tr>
+<tr><td>自动取消</td><td>未支付超 30 分钟自动取消并释放锁定库存</td><td>订单状态、库存可用量、异常单来源</td></tr>
+<tr><td>自动确认收货</td><td>待收货满 7 天自动确认</td><td>订单完成、售后可发起时点、收入确认</td></tr>
+<tr><td>库存扣减</td><td>批次为原子单位，FIFO 先进先出；销售出库只能由发货或核销生成</td><td>成本、利润、盘点差异、退货入库</td></tr>
+<tr><td>净销售额</td><td>支付金额 − 实际退款（剔除待发货前仅退款关单）</td><td>工作台指标、每日销售明细、销售订单报表</td></tr>
+<tr><td>财务成本</td><td>按已通过销售出库的实际批次成本，与测算成本严格区分</td><td>利润统计表、财务核算</td></tr>
+<tr><td>状态词</td><td>所有状态词来自数据字典，各页面与报表共用同一套写法</td><td>列表筛选、标签颜色、状态机、审批链</td></tr>
+<tr><td>退款金额</td><td>按订单整体退，取商品实付金额；不退运费、优惠券、积分</td><td>售后、钱包余额、发票红冲、持仓收益</td></tr>
+<tr><td>权限与入口</td><td>功能权限、角色与菜单启停三者叠加生效</td><td>工作台视图、页面按钮可见性</td></tr>
+</tbody>
+</table>
+
+<h3>7.2 需求文档索引</h3>
+<table>
+<thead><tr><th>序号</th><th>文档</th><th>业务域</th><th>状态机与事件</th></tr></thead>
+<tbody>
+<tr><td>00</td><td>业务全景与全局口径（本篇）</td><td>全局与入口</td><td>SM-01~SM-12、E-01~E-11（唯一定义处）</td></tr>
+<tr><td>01</td><td>工作台与审批待办</td><td>全局与入口</td><td>—</td></tr>
+<tr><td>02</td><td>身份与准入</td><td>身份准入</td><td>SM-01 / SM-02 / SM-02a、E-01 / E-02</td></tr>
+<tr><td>03</td><td>行情与价格提醒</td><td>商品与行情</td><td>SM-11</td></tr>
+<tr><td>04</td><td>商品与库存</td><td>商品与行情</td><td>—</td></tr>
+<tr><td>05</td><td>买金交易与订单履约</td><td>交易履约</td><td>SM-06 / SM-07 / SM-08 / SM-09 / SM-10、E-06~E-11</td></tr>
+<tr><td>06</td><td>钱包与支付能力</td><td>资金</td><td>SM-03 / SM-04 / SM-05 / SM-12、E-03~E-05</td></tr>
+<tr><td>07</td><td>清算与对账</td><td>清算</td><td>—</td></tr>
+<tr><td>08</td><td>风控与合规</td><td>风控</td><td>—</td></tr>
+<tr><td>09</td><td>客户与营销</td><td>客户</td><td>—</td></tr>
+<tr><td>10</td><td>消息触达与客户服务</td><td>服务</td><td>—</td></tr>
+<tr><td>11</td><td>经营报表</td><td>报表</td><td>—</td></tr>
+<tr><td>12</td><td>系统与配置</td><td>系统</td><td>—</td></tr>
+</tbody>
+</table>
+
+</body>
+</html>

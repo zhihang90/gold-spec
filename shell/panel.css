@@ -522,6 +522,22 @@
   height: auto;
 }
 
+#spec-panel .sp-doc .sp-figure {
+  margin: 12px 0 14px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: #fffdf9;
+  border: 1px solid var(--sp-line);
+  border-radius: 8px;
+}
+
+#spec-panel .sp-doc .sp-figure svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+}
+
 #spec-panel .sp-doc img {
   max-width: 100%;
   height: auto;
