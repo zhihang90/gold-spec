@@ -3,6 +3,134 @@
 <head>
 <meta charset="utf-8">
 <title>业务全景与全局口径</title>
+<style>
+/* 需求文档正文型 HTML 的独立预览样式。
+   所有规则以 body 为前缀：WorkBuddy 客户端单独打开 HTML 时生效；
+   面板将 <body> 注入 Shadow DOM 时无 body 元素，样式由 panel.css 统一提供，两者不冲突。 */
+body {
+  margin: 0;
+  padding: 28px 40px 60px;
+  background: #fffdf9;
+  color: #1f2420;
+  font: 14px/1.75 "PingFang SC", "Helvetica Neue", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body h2 {
+  margin: 26px 0 10px;
+  padding-left: 10px;
+  color: #1f2420;
+  border-left: 3px solid #8b6d2f;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+body h3 {
+  margin: 18px 0 8px;
+  color: #1f2420;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+body p,
+body ul,
+body ol {
+  margin: 8px 0 10px;
+  color: #444b46;
+  font-size: 14px;
+}
+body li {
+  margin: 3px 0;
+}
+body strong {
+  color: #1f2420;
+  font-weight: 600;
+}
+body a {
+  color: #1a4d39;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+body a[data-route] {
+  color: #1a4d39;
+  cursor: pointer;
+  font-weight: 500;
+}
+body a[data-route]::after {
+  margin-left: 2px;
+  content: '↗';
+  font-size: 11px;
+}
+body code {
+  padding: 1px 4px;
+  color: #7a5d22;
+  background: #f2eee5;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+body blockquote {
+  margin: 10px 0 12px;
+  padding: 8px 12px;
+  color: #444b46;
+  background: #fbf8f1;
+  border-left: 3px solid #d9c9a2;
+  font-size: 13px;
+}
+body blockquote p {
+  margin: 0;
+}
+/* 窄屏横向滚动，不压缩数字列 */
+body table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 10px 0 14px;
+  border: 1px solid #e7e1d4;
+  border-radius: 8px;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.6;
+}
+body th,
+body td {
+  padding: 6px 10px;
+  color: #444b46;
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid #e7e1d4;
+}
+body th {
+  color: #1f2420;
+  background: #f7f3ea;
+  font-weight: 600;
+  white-space: nowrap;
+}
+body tr:last-child td {
+  border-bottom: 0;
+}
+body .sp-figure {
+  margin: 12px 0 14px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: #fffdf9;
+  border: 1px solid #e7e1d4;
+  border-radius: 8px;
+}
+body .sp-figure svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+}
+body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+</style>
 </head>
 <body>
 
