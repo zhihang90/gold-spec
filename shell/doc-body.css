@@ -72,21 +72,22 @@ body blockquote {
 body blockquote p {
   margin: 0;
 }
-/* 窄屏横向滚动，不压缩数字列 */
-body table {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
+/* 窄屏横向滚动，不压缩数字列；与面板 .sp-table 结构一致 */
+body .sp-table {
   margin: 10px 0 14px;
+  overflow-x: auto;
   border: 1px solid #e7e1d4;
   border-radius: 8px;
+}
+body .sp-table table {
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 13px;
   line-height: 1.6;
 }
-body th,
-body td {
+body .sp-table th,
+body .sp-table td {
   padding: 6px 10px;
   color: #444b46;
   text-align: left;
@@ -95,13 +96,13 @@ body td {
   overflow-wrap: anywhere;
   border-bottom: 1px solid #e7e1d4;
 }
-body th {
+body .sp-table th {
   color: #1f2420;
   background: #f7f3ea;
   font-weight: 600;
   white-space: nowrap;
 }
-body tr:last-child td {
+body .sp-table tr:last-child td {
   border-bottom: 0;
 }
 body .sp-figure {

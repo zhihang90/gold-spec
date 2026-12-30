@@ -78,21 +78,22 @@ body blockquote {
 body blockquote p {
   margin: 0;
 }
-/* 窄屏横向滚动，不压缩数字列 */
-body table {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
+/* 窄屏横向滚动，不压缩数字列；与面板 .sp-table 结构一致 */
+body .sp-table {
   margin: 10px 0 14px;
+  overflow-x: auto;
   border: 1px solid #e7e1d4;
   border-radius: 8px;
+}
+body .sp-table table {
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 13px;
   line-height: 1.6;
 }
-body th,
-body td {
+body .sp-table th,
+body .sp-table td {
   padding: 6px 10px;
   color: #444b46;
   text-align: left;
@@ -101,13 +102,13 @@ body td {
   overflow-wrap: anywhere;
   border-bottom: 1px solid #e7e1d4;
 }
-body th {
+body .sp-table th {
   color: #1f2420;
   background: #f7f3ea;
   font-weight: 600;
   white-space: nowrap;
 }
-body tr:last-child td {
+body .sp-table tr:last-child td {
   border-bottom: 0;
 }
 body .sp-figure {
@@ -141,7 +142,7 @@ body img {
 <p>客户在用户端完成选品、下单、支付、售后申请与开票申请；管理端承接定价、库存、审核、发货、核销、资金、售后、开票、风控与出数。销售行为发起于用户端，管理端覆盖订单全生命周期的承接与处置。</p>
 
 <h3>1.2 客户与角色</h3>
-<table>
+<div class="sp-table"><table>
 <thead><tr><th>角色</th><th>职责</th></tr></thead>
 <tbody>
 <tr><td>个人客户</td><td>个人实名、钱包开通、充值提现、个人买金、快递收货、售后申请、开票申请</td></tr>
@@ -155,7 +156,7 @@ body img {
 <tr><td>门店</td><td>查看本店待核销订单与提货码，核销并扣减门店库存，仅可见本店范围数据</td></tr>
 <tr><td>系统</td><td>执行锁价倒计时、超时关单、自动确认收货、渠道到账确认、自动出款与异常单记录</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>在线客服由第三方系统承接，不自研。</p>
 
 <h3>1.3 实时金价与定价输入</h3>
@@ -264,7 +265,7 @@ body img {
     </svg>
 </div>
 <p>金价行情与定价口径是输入；商品进销存 → 订单履约 → 财务中心 → 经营报表构成主链；客户运营与风控中心横向插入主链；工作台为入口，系统设置为地基。箭头表示单据与口径的流向。</p>
-<table>
+<div class="sp-table"><table>
 <thead><tr><th>模块</th><th>职责范围</th><th>上游承接与下游交付</th></tr></thead>
 <tbody>
 <tr><td>工作台</td><td>按角色切换指标、待办、快捷入口与图表；审批中心聚合待办、我发起与页内办理</td><td>接各域待办与指标，将操作人员送入对应业务页</td></tr>
@@ -277,7 +278,7 @@ body img {
 <tr><td>经营报表</td><td>销售与利润、购销台账与库存报表</td><td>接订单、库存、资金与售后结果；不产生业务单据</td></tr>
 <tr><td>系统设置</td><td>数据字典、组织与权限、菜单、操作日志</td><td>提供状态词、角色、入口与审计留痕的统一底座</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h3>2.2 三条主线</h3>
 <h4>货流</h4>
@@ -427,7 +428,7 @@ body img {
       </g>
     </svg>
 </div>
-<table>
+<div class="sp-table"><table>
 <thead><tr><th>环节</th><th>客户行为</th><th>承接模块</th><th>业务信号</th></tr></thead>
 <tbody>
 <tr><td>① 选品定价</td><td>查看规格的克重、单价与工费</td><td>金价行情、商品进销存</td><td>无单据产生，影响售价与可售库存</td></tr>
@@ -437,7 +438,7 @@ body img {
 <tr><td>⑤ 售后与开票</td><td>申请退款退货、申请开票</td><td>订单履约、财务中心、客户运营</td><td>生成售后单与开票申请；退货验收后自动生成退货入库</td></tr>
 <tr><td>⑥ 资金结算</td><td>不直接参与</td><td>财务中心、经营报表</td><td>生成渠道对账单与对账批次，输出销售与利润口径</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h3>3.2 履约双分支</h3>
 <div class="sp-figure">
@@ -799,7 +800,7 @@ body img {
 <p>全平台状态词由数据字典统一管理，各页面、筛选标签与报表共用同一套写法。状态机编号在本篇统一定义，其余篇目只引用编号。</p>
 
 <h3>4.1 状态机总览</h3>
-<table>
+<div class="sp-table"><table>
 <thead><tr><th>编号</th><th>业务对象</th><th>状态机与终态</th><th>所属业务域</th></tr></thead>
 <tbody>
 <tr id="sm-01"><td>SM-01</td><td>个人实名（个人身份核验）</td><td>三要素、人脸与电子签，经运营复核；终态：已认证</td><td>身份与准入</td></tr>
@@ -816,7 +817,7 @@ body img {
 <tr id="sm-10"><td>SM-10</td><td>发票（开票与红冲）</td><td>三状态：开票中 → 已开票 → 已红冲；开票基数 = 实际支付金额；已开票后退款走红冲，红冲后订单恢复可开票；终态：已红冲（红冲后可再开）</td><td>买金交易与订单履约</td></tr>
 <tr id="sm-11"><td>SM-11</td><td>金价提醒（到价通知）</td><td>按订阅规则触发并推送，必要时可强制取消；终态：已触发</td><td>行情与价格提醒</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h3>4.2 销售订单状态机</h3>
 <div class="sp-figure">
@@ -890,7 +891,7 @@ body img {
 <p>四状态：待回复 → 处理中 → 待升级 → 已完成；支持重开，可关联订单号。</p>
 
 <h3>4.4 业务对象、状态与动作对照</h3>
-<table>
+<div class="sp-table"><table>
 <thead><tr><th>业务对象</th><th>状态来源</th><th>关键动作</th><th>终态</th><th>所在业务域</th></tr></thead>
 <tbody>
 <tr><td>销售订单</td><td>支付成功、发货、签收、调拨签收、核销、超时、售后</td><td>发货登记、到店核销、取消、发起售后</td><td>已完成、已取消</td><td>买金交易与订单履约</td></tr>
@@ -903,11 +904,11 @@ body img {
 <tr><td>企业实名认证</td><td>运营初审、对公打款金额验证</td><td>受理、初审、打款验证、驳回</td><td>已通过、已驳回</td><td>身份与准入</td></tr>
 <tr><td>客户钱包账户</td><td>机构核验与运营复核开通</td><td>绑卡签约、设置支付密码</td><td>开通成功、开通失败</td><td>钱包与支付能力</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>新增状态词须先进入数据字典；流程变更须同步调整状态迁移与各页面可执行动作。</p>
 
 <h2>05 跨域事件与一致性</h2>
-<table>
+<div class="sp-table"><table>
 <thead><tr><th>编号</th><th>事件</th><th>连锁动作（按顺序）</th></tr></thead>
 <tbody>
 <tr id="e-01"><td>E-01</td><td>实名通过</td><td>个人实名已认证 → 获得钱包开通资格；支付密码须待 SM-12 开通成功后设置</td></tr>
@@ -922,7 +923,7 @@ body img {
 <tr id="e-10"><td>E-10</td><td>售后退款完成</td><td>售后单已完成 → 支付单置已退款（执行原路退回）→ 钱包支付生成余额变动明细 → 消息通知</td></tr>
 <tr id="e-11"><td>E-11</td><td>发票红冲</td><td>发票已红冲 → 对应订单恢复可开票</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h2>06 业务规则</h2>
 
@@ -971,7 +972,7 @@ body img {
 </ul>
 
 <h3>6.6 经营报表口径</h3>
-<table>
+<div class="sp-table"><table>
 <thead><tr><th>对比项</th><th>业务口径（净销售额）</th><th>财务核算口径（利润统计表）</th></tr></thead>
 <tbody>
 <tr><td>公式</td><td>支付金额 − 实际退款金额</td><td>已通过销售出库收入 − 实际批次成本</td></tr>
@@ -980,13 +981,13 @@ body img {
 <tr><td>适用范围</td><td>工作台指标、每日销售明细、销售订单报表</td><td>利润统计表、财务对账口径</td></tr>
 <tr><td>特例</td><td>剔除「待发货前仅退款」关闭的订单</td><td>退货退款同时按退货入库成本冲回成本；部分退款未退差额单独列示</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>购销信息台账记录会员单位投资性实物黄金购销，一条购金对应多条产成品明细，记录申报用途与实际用途并留变更痕迹；仓库库存统计表结合启用价格规则与当前金价测算预计售价、全成本与毛利；进销存盘点报表按商品一级分类汇总期初、本期入库、本期出库与期末结存，金额按批次入库成本。</p>
 
 <h2>07 跨模块口径与文档索引</h2>
 
 <h3>7.1 跨模块联动口径</h3>
-<table>
+<div class="sp-table"><table>
 <thead><tr><th>口径</th><th>规则</th><th>连带影响</th></tr></thead>
 <tbody>
 <tr><td>实时金价</td><td>上金所 AU9999，全平台同源；商品售价按定价公式随金价算出</td><td>定价、锁价、下单校验、客户持仓收益、库存毛利测算</td></tr>
@@ -1000,10 +1001,10 @@ body img {
 <tr><td>退款金额</td><td>按订单整体退，取商品实付金额；不退运费、优惠券、积分</td><td>售后、钱包余额、发票红冲、持仓收益</td></tr>
 <tr><td>权限与入口</td><td>功能权限、角色与菜单启停三者叠加生效</td><td>工作台视图、页面按钮可见性</td></tr>
 </tbody>
-</table>
+</table></div>
 
 <h3>7.2 需求文档索引</h3>
-<table>
+<div class="sp-table"><table>
 <thead><tr><th>序号</th><th>文档</th><th>业务域</th><th>状态机与事件</th></tr></thead>
 <tbody>
 <tr><td>00</td><td>业务全景与全局口径（本篇）</td><td>全局与入口</td><td>SM-01~SM-12、E-01~E-11（唯一定义处）</td></tr>
@@ -1020,7 +1021,7 @@ body img {
 <tr><td>11</td><td>经营报表</td><td>报表</td><td>—</td></tr>
 <tr><td>12</td><td>系统与配置</td><td>系统</td><td>—</td></tr>
 </tbody>
-</table>
+</table></div>
 
 </body>
 </html>
